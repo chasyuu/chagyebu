@@ -1,0 +1,22 @@
+name = "chagyebu-push"
+main = "worker.js"
+compatibility_date = "2024-11-01"
+
+# 1분마다 알림 보낼 시간인지 확인
+[triggers]
+crons = ["* * * * *"]
+
+# 자동 배포(GitHub Actions)를 쓰면 이 파일은 직접 고치지 않아도 돼요.
+# GitHub 저장소의 Variables 값으로 배포할 때 자동으로 채워져요.
+# (PC에서 직접 배포할 때만 아래 값을 손으로 채우세요)
+[[kv_namespaces]]
+binding = "SUBS"
+id = "여기에_KV_ID_입력"
+
+[vars]
+VAPID_SUBJECT = "mailto:내이메일@example.com"
+ALLOWED_ORIGIN = "*"
+# 블루링크 연동: 현대 디벨로퍼스 Client ID (Client Secret 은 secret 으로 따로)
+HD_CLIENT_ID = ""
+HD_STAGE = "dev"
+# VAPID_PUBLIC_KEY / VAPID_PRIVATE_JWK / HD_CLIENT_SECRET 은 secret 으로 저장돼요 (파일에 쓰지 마세요)

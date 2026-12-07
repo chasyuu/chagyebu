@@ -1,0 +1,59 @@
+# 앱(app 폴더)을 GitHub Pages에 배포해요.
+# app 폴더가 바뀌어 main 브랜치에 올라오면 자동으로 실행돼요. Actions 탭에서 직접 실행할 수도 있어요.
+name: 앱 배포 (GitHub Pages)
+
+on:
+  push:
+    branches: [main]
+    paths: ['app/**', '.github/workflows/deploy-app.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: 설정값 넣기 (서버 주소 · 구글 클라이언트 ID)
+        env:
+          PUSH_SERVER: ${{ vars.PUSH_SERVER }}
+          GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
+        run: |
+          python3 - <<'PY'
+          import os, re
+          p = 'app/index.html'
+          s = open(p, encoding='utf-8').read()
+          for k in ('PUSH_SERVER', 'GOOGLE_CLIENT_ID'):
+              v = os.environ.get(k, '').strip().replace("'", '').rstrip('/')
+              if v:
+                  s, n = re.subn(r"const %s='[^']*';" % k, "const %s='%s';" % (k, v), s, count=1)
+                  print(k, '적용' if n else '자리를 찾지 못함')
+          open(p, 'w', encoding='utf-8').write(s)
+          PY
+          # 새 버전이 휴대폰에 바로 반영되도록 캐시 이름에 커밋 번호를 붙여요
+          sed -i "s/const CACHE = 'chagyebu-[^']*';/const CACHE = 'chagyebu-${GITHUB_SHA::7}';/" app/sw.js
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: app
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

@@ -1,5 +1,5 @@
 // 마이 차계부 서비스 워커: 오프라인 캐시 + 푸시 알림 표시
-const CACHE = 'chagyebu-v9';
+const CACHE = 'chagyebu-v12';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/badge-96.png'];
 
 self.addEventListener('install', (e) => {

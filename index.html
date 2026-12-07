@@ -179,6 +179,11 @@ input,select,textarea{font:inherit;color:var(--text)}
 .topr{display:flex;gap:8px;align-items:center;min-width:0}
 .gd .row{gap:12px}
 .gd .acc{font-size:13px;color:var(--sub);margin-top:2px;word-break:break-all}
+.hdstat{margin-top:12px;padding:12px;border-radius:12px;background:var(--bg2);border:1px solid var(--line)}
+.lamps{display:flex;flex-wrap:wrap;gap:6px}
+.lamp{font-size:12px;padding:4px 9px;border-radius:10px;border:1px solid var(--line)}
+.lamp.ok{color:var(--ok);background:rgba(52,195,143,.08)}.lamp.on{color:var(--bad);background:rgba(255,93,93,.12);border-color:rgba(255,93,93,.4);font-weight:700}.lamp.unk{color:var(--dim)}
+.blb{display:inline-block;font-size:11.5px;font-weight:700;color:#04121c;background:var(--accent);border-radius:8px;padding:1px 7px;vertical-align:2px}
 .loglist .row{padding:9px 0;border-bottom:1px solid rgba(34,55,92,.6);font-size:14px}
 .loglist .row:last-child{border-bottom:0}
 .sumline{display:flex;justify-content:space-between;margin-top:14px;padding:12px 14px;background:var(--card);border-radius:12px;font-size:14px;color:var(--sub)}
@@ -204,6 +209,7 @@ input,select,textarea{font:inherit;color:var(--text)}
 .hbar .row span{color:var(--sub);font-size:12.5px}
 .split{display:flex;height:10px;border-radius:6px;overflow:hidden;margin-top:10px;background:#0b1526}
 .note{margin:12px 16px 0;padding:11px 14px;border-radius:14px;font-size:13px;background:rgba(245,176,65,.1);border:1px solid rgba(245,176,65,.3);color:#f7cf8a}
+.note.bk{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .note.info{background:rgba(63,184,230,.08);border-color:rgba(63,184,230,.28);color:#a9dcf2}
 textarea.io{width:100%;min-height:110px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:12px;font-family:ui-monospace,monospace;color:var(--sub);outline:none}
 .vcard{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 2px;border-bottom:1px solid rgba(34,55,92,.6)}
@@ -376,6 +382,7 @@ function useLocal(){
   snap=entityMap();
   ready=true;render();
   driveAfterLoad();
+  hdAfterLoad();
 }
 async function boot(){
   render();
@@ -656,7 +663,7 @@ function dailyCard(v){
   const ad=avgDaily(v);const d=new Date();
   return `<div class="sec"><div class="card daily" id="daily">
    <div class="dh"><span>오늘의 주행 · ${d.getMonth()+1}.${d.getDate()} (${WD[d.getDay()]})</span>${ad?`<span>하루 평균 <b style="color:var(--text)">${fmt(ad.avg)}km</b></span>`:''}</div>
-   ${has?`<div class="big"><b>${fmt(log[t])}km</b> 입력 완료${prevD?` · <span style="color:var(--accent)">${dot(prevD).slice(5)} 대비 +${fmt(log[t]-log[prevD])}km</span>`:''}</div>`
+   ${has?`<div class="big"><b>${fmt(log[t])}km</b> ${(v.logSrc||{})[t]==='bl'?'<span class="blb">블루링크 자동</span>':'입력 완료'}${prevD?` · <span style="color:var(--accent)">${dot(prevD).slice(5)} 대비 +${fmt(log[t]-log[prevD])}km</span>`:''}</div>`
    :`<div class="big">오늘 계기판 주행거리를 입력해 주세요</div>`}
    <div class="dinput"><input id="dkm" inputmode="numeric" placeholder="${prevK?'마지막 '+fmt(prevK)+'km':'예) 52,340'}" value="${has?fmt(log[t]):''}"><button class="btn primary" data-a="savedaily">${has?'수정':'저장'}</button></div>
    <div class="week">${wk.map((x,i)=>`<div class="${x.has?'':'no'} ${i===6?'td':''}"><i style="height:${x.val?Math.max(4,x.val/mx*46):3}px"></i>${x.val!=null?fmt(x.val):(x.has?'·':'–')}<br>${WD[parseD(x.d).getDay()]}</div>`).join('')}</div>
@@ -683,6 +690,8 @@ function viewHome(){
     <div class="odo"><div><div class="l">누적 주행거리${v.odoDate?` · ${dot(v.odoDate)} 기준`:''}</div><div class="v">${fmt(curOdo(v))}<small>km</small></div></div>
     <button class="btn glass sm" data-a="odo">주행 일지</button></div>
   </div>
+  ${(()=>{const b=backupDue();return b?`<div class="note bk"><span>💾 ${b.never?'아직 드라이브에 백업한 적이 없어요':`드라이브에 백업한 지 ${b.days}일 지났어요`}</span><span style="display:flex;gap:6px;flex:none"><button class="btn ghost sm" data-a="bsnooze">나중에</button><button class="btn primary sm" data-a="filebackup">지금 백업</button></span></div>`:''})()}
+  ${(()=>{const on=hdWarnOn();if(!on.length)return '';return on.map(k=>`<div class="note bk" style="background:rgba(255,93,93,.1);border-color:rgba(255,93,93,.35);color:#ffc2c2"><span>⚠ 블루링크: <b>${HD_WARN_LABEL[k]}</b> 경고등이 켜져 있어요</span>${HD_WARN_ITEM[k]?`<button class="btn ghost sm" data-a="hdwarnrec" data-n="${HD_WARN_ITEM[k]}">정비 기록</button>`:''}</div>`).join('')})()}
   ${dueReminder()?`<div class="note bell"><span>🔔 ${dueReminder()} 알림 · 오늘 주행거리를 입력해 주세요</span><button class="btn primary sm" data-a="focusdaily">입력</button></div>`:''}
   ${dailyCard(v)}
   <div class="status3">
@@ -876,7 +885,13 @@ function viewGarage(){
    <div class="dinput"><input type="time" id="newtime" value="08:00" style="color-scheme:dark"><button class="btn ghost" data-a="addtime">시간 추가</button></div>
    <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">${pushBlock()}</div></div></div>
   </div><div class="col">
-  ${inFrame?'':`<div class="sec first"><h3>구글 드라이브 동기화</h3><div class="card" id="gdbox">${driveBox()}</div></div>`}
+  ${inFrame?'':`<div class="sec first"><h3>블루링크 연동</h3><div class="card" id="hdbox">${hdBox()}</div></div>`}
+  ${inFrame?'':`<div class="sec"><h3>드라이브에 백업</h3><div class="card">
+   <div class="hint" style="margin:0 0 6px">설정 없이 휴대폰 공유 화면으로 구글 드라이브에 백업 파일을 저장해요. 차량 사진도 포함돼요.</div>
+   <div style="font-size:13.5px">마지막 백업 <b>${(()=>{const t=+lsGet(LB_KEY,'0');return t?`${dot(toISO(new Date(t)))} (${ago(t)})`:'아직 없음'})()}</b></div>
+   <div class="btns"><button class="btn primary" data-a="filebackup">드라이브에 백업</button><label class="btn ghost" style="cursor:pointer">백업 파일 불러오기<input type="file" id="restorefile" accept=".txt,.json,text/plain,application/json" hidden></label></div>
+   <div class="hint">백업: 공유 화면에서 <b style="color:var(--text)">Drive</b>를 고르고 저장할 폴더를 정하면 끝이에요.<br>복원: 파일 선택 창에서 <b style="color:var(--text)">Drive</b>를 눌러 '마이차계부_백업_날짜' 파일을 고르세요.</div></div></div>
+  <div class="sec"><h3>구글 드라이브 자동 동기화 <span style="font-size:12px;color:var(--dim);font-weight:400">고급 · Google Cloud 설정 필요</span></h3><div class="card" id="gdbox">${driveBox()}</div></div>`}
   <div class="sec"><h3>데이터 저장</h3>
   <div class="note info" style="margin:0">${mode==='local'&&isStandalone()?'이 휴대폰의 차계부 앱에 저장돼요. 휴대폰을 바꾸거나 앱을 지우기 전에 아래 백업을 꼭 해 두세요.':mode==='db'?'내 계정에 저장되고 있어요. 이 링크를 열면 다른 기기에서도 같은 기록이 보여요. 다른 사람에게 공유해도 내 기록은 보이지 않아요.':'지금은 이 브라우저에만 저장돼요. 브라우저 데이터를 지우면 기록이 사라질 수 있으니 아래 백업을 이용해 주세요.'}</div>
   ${hasLocal?`<div class="card" style="margin-top:10px"><div style="font-size:14px">이 브라우저에 예전에 저장한 기록이 있어요.</div><div class="btns"><button class="btn ghost" data-a="migrate">계정으로 옮겨오기</button></div></div>`:''}
@@ -898,7 +913,7 @@ function saveLog(date,km){
   if(prev&&km<v.log[prev])return toast(`${dot(prev)} 기록(${fmt(v.log[prev])}km)보다 작아요`),false;
   if(next&&km>v.log[next])return toast(`${dot(next)} 기록(${fmt(v.log[next])}km)보다 커요`),false;
   if(prev&&km-v.log[prev]>3000*Math.max(1,dayDiff(prev,date)))return toast('하루 주행거리가 너무 커요. 숫자를 확인해 주세요'),false;
-  v.log[date]=km;syncOdo(v);saveGarage();render();if(date===today())pushDone(today());
+  v.log[date]=km;if(v.logSrc)delete v.logSrc[date];syncOdo(v);saveGarage();render();if(date===today())pushDone(today());
   toast(prev?`저장했어요 · ${dot(prev).slice(5)} 대비 +${fmt(km-v.log[prev])}km`:'저장했어요');return true;
 }
 function openLog(){
@@ -1027,6 +1042,34 @@ function addPresets(vid){
   PRESETS.forEach(([name,km,mo])=>{if(!have.has(name)){S.items.push({id:newId(),vehicleId:vid,name,cycleKm:km,cycleMonths:mo});n++}});
   return n;
 }
+// ---------- 파일 백업 (공유 화면 → 구글 드라이브) ----------
+const LB_KEY='chagyebu.lastBackup',LB_SNOOZE='chagyebu.backupSnooze';
+function backupData(){return {app:'my-chagyebu',version:3,exportedAt:new Date().toISOString(),garage:S,records:R,photos:P}}
+function markBackup(){lsSet(LB_KEY,String(Date.now()));lsSet(LB_SNOOZE,null);render()}
+async function fileBackup(){
+  const name='마이차계부_백업_'+today(),json=JSON.stringify(backupData());
+  // 안드로이드 Chrome 공유는 .txt(text/plain) 파일만 받아서 내용은 JSON 그대로, 확장자만 .txt
+  try{
+    const f=new File([json],name+'.txt',{type:'text/plain'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){
+      await navigator.share({files:[f],title:name});
+      markBackup();toast('백업 파일을 보냈어요. Drive에 저장됐는지 확인해 주세요');return;
+    }
+  }catch(e){if(e&&e.name==='AbortError')return toast('백업을 취소했어요');}
+  try{
+    const url=URL.createObjectURL(new Blob([json],{type:'application/json'})),a=document.createElement('a');
+    a.href=url;a.download=name+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
+    markBackup();toast('백업 파일을 내려받았어요. 드라이브 앱에서 업로드해 주세요');
+  }catch(e){toast('백업 파일을 만들지 못했어요')}
+}
+function backupDue(){
+  if(inFrame||mode!=='local'||!S.vehicles.length)return null;
+  if(gOn()&&gsync.state==='ok')return null;
+  if(+lsGet(LB_SNOOZE,'0')>Date.now())return null;
+  const last=+lsGet(LB_KEY,'0');
+  if(!last)return (R.length||Object.keys((V()||{}).log||{}).length>=3)?{never:true}:null;
+  const days=Math.floor((Date.now()-last)/86400000);return days>=7?{days}:null;
+}
 async function replaceAll(d){
   const g=d.garage||{};const newR=(d.records||[]).filter(r=>r&&r.date&&r.vehicleId).map(r=>{r=clone(r);if(!SAFE_ID.test(String(r.id||'')))r.id=newId();return r});
   applyGarage(g);
@@ -1036,7 +1079,11 @@ async function replaceAll(d){
     for(const r of newR){try{await dbRefs.records.doc(r.id).set(r)}catch(e){toast('일부 기록을 저장하지 못했어요');}}
     R=newR;await saveGarage();
   }else{R=newR;lsSave()}
-  render();toast(`가져왔어요 · 차량 ${S.vehicles.length}대, 기록 ${R.length}건`);
+  if(d.photos&&typeof d.photos==='object'){
+    if(mode==='db'){for(const [vid,p] of Object.entries(d.photos))if(p&&p.data)savePhoto(vid,p.data,p.credit)}
+    else{P=clone(d.photos);try{localStorage.setItem(PH_KEY,JSON.stringify(P))}catch(e){toast('저장 공간이 부족해 사진 일부를 복원하지 못했어요')}scheduleSync()}
+  }
+  render();toast(`복원했어요 · 차량 ${S.vehicles.length}대, 기록 ${R.length}건`);
 }
 
 // ---------- events ----------
@@ -1075,6 +1122,17 @@ document.addEventListener('click',async e=>{
     case 'addtime':{const t=$('#newtime').value;if(!t)break;S.reminder=S.reminder||{on:true,times:[]};if(!S.reminder.times.includes(t))S.reminder.times.push(t);S.reminder.on=true;saveGarage();render();resyncPush();toast(`${t} 알림을 추가했어요`);break}
     case 'deltime':S.reminder.times=S.reminder.times.filter(x=>x!==d.t);saveGarage();render();resyncPush();break;
     case 'pushon':enablePush();break;
+    case 'filebackup':fileBackup();break;
+    case 'hdconnect':hdConnect();break;
+    case 'hdpull':hdPull(true);break;
+    case 'hdvrefresh':hdVehicle(true);break;
+    case 'hdcheck':hdCheck();break;
+    case 'hdwarnrec':{const it=S.items.find(i=>i.vehicleId===V().id&&i.name===d.n);openSheet(recordForm(it?{kind:'parts',itemId:it.id}:{kind:'repair'}));break}
+    case 'hdpick':hdApi('/hd/select',{carId:d.c}).then(()=>{toast('차량을 선택했어요');return hdRefreshStatus()}).then(()=>hdPull(true)).catch(()=>toast('차량을 선택하지 못했어요'));break;
+    case 'hdauto':lsSet(HD_AUTO,lsGet(HD_AUTO,'1')==='1'?'0':'1');renderHdUI();break;
+    case 'hdveh':lsSet(HD_VEH,V().id);renderHdUI();toast(`'${V().name}' 차량에 블루링크 주행거리를 기록해요`);break;
+    case 'hddisconnect':confirmSheet('블루링크 연결을 해제할까요? 지금까지 기록된 주행거리는 그대로 남아요.','연결 해제',async()=>{try{await hdApi('/hd/disconnect',{})}catch(e){}lsSet(HD_ID,null);hd.info=null;hd.state='off';renderHdUI();toast('블루링크 연결을 해제했어요')});break;
+    case 'bsnooze':lsSet(LB_SNOOZE,String(Date.now()+3*86400000));render();toast('3일 뒤에 다시 알려 드릴게요');break;
     case 'gconnect':{if(!gClientId())return toast('먼저 구글 클라이언트 ID를 입력해 주세요');lsSet(GD_ON,'1');gAuth(false);break}
     case 'gsync':{if(!gOn())return location.hash='garage';syncNow(true);break}
     case 'gdisconnect':confirmSheet('구글 드라이브 연결을 해제할까요? 이 휴대폰과 드라이브에 저장된 기록은 그대로 남아요.','연결 해제',()=>{const t=gTok();if(t&&t.t)fetch('https://oauth2.googleapis.com/revoke?token='+encodeURIComponent(t.t),{method:'POST',mode:'no-cors'}).catch(()=>{});lsSet(GD_ON,null);lsSet(GD_TOK,null);lsSet(GD_LAST,null);gsync.state='off';render();toast('연결을 해제했어요')});break;
@@ -1128,6 +1186,12 @@ document.addEventListener('click',e=>{const sg=$('#msug');if(sg&&sg.classList.co
 document.addEventListener('input',e=>{if(e.target.id==='vmodel'){const root=e.target.closest('.form'),id=root.querySelector('[name=vmodelId]'),m=CAR_MODELS.find(x=>x.id===id.value);if(m&&e.target.value!==modelLabel(m))id.value='';modelSuggest(e.target.value)}});
 document.addEventListener('input',e=>{if(e.target.id==='vcolorc'){const root=e.target.closest('.form');root.querySelector('[name=vcolor]').value=e.target.value;root.querySelectorAll('[data-a=vcolor]').forEach(b=>b.classList.remove('on'));updPreview(root)}});
 document.addEventListener('change',async e=>{if(e.target.id==='vphotof'){const f=e.target.files[0];e.target.value='';if(!f)return;const root=e.target.closest('.form');try{toast('사진을 정리하는 중…');vPhoto=await processPhoto(f);vCredit=null;updPreview(root);toast('사진을 불러왔어요. 저장을 눌러 주세요')}catch(err){toast('사진을 불러오지 못했어요')}}});
+document.addEventListener('change',e=>{if(e.target.id!=='restorefile')return;const f=e.target.files[0];e.target.value='';if(!f)return;
+  const rd=new FileReader();rd.onload=()=>{let j;try{j=JSON.parse(rd.result)}catch(err){return toast('차계부 백업 파일이 아니에요')}
+    if(!j||!j.garage||!Array.isArray(j.records))return toast('차계부 백업 파일이 아니에요');
+    const np=Object.values(j.photos||{}).filter(p=>p&&p.data).length,when=j.exportedAt?dot(toISO(new Date(j.exportedAt))):'';
+    confirmSheet(`${when?when+' ':''}백업(차량 ${(j.garage.vehicles||[]).length}대, 기록 ${j.records.length}건${np?`, 사진 ${np}장`:''})으로 복원할까요?<br>지금 앱에 있는 기록은 백업 내용으로 바뀌어요.`,'복원',()=>replaceAll(j));};
+  rd.onerror=()=>toast('파일을 읽지 못했어요');rd.readAsText(f)});
 document.addEventListener('change',e=>{if(e.target.id==='impfile'){const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{$('#imp').value=rd.result;toast('파일을 불러왔어요. 가져오기를 눌러 주세요')};rd.readAsText(f)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 window.addEventListener('hashchange',()=>{closeSheet();render();window.scrollTo(0,0)});
@@ -1197,6 +1261,116 @@ function gAuth(silent){
   if(silent){p.set('prompt','none');if(t&&t.email)p.set('login_hint',t.email)}else p.set('prompt','select_account');
   location.href='https://accounts.google.com/o/oauth2/v2/auth?'+p.toString();
 }
+// ---------- 블루링크 연동 (현대 디벨로퍼스 · 차계부 서버 경유) ----------
+const HD_ID='chagyebu.hdId',HD_VEH='chagyebu.hdVehicle',HD_AUTO='chagyebu.hdAuto',HD_LAST='chagyebu.hdLast';
+const hd={state:'off',info:null,err:'',code:null,vehicle:null};let hdReturn=null,hdLastVis=0;
+const HD_WARN_LABEL={lowFuelLight:'주유',tirePressureLamp:'타이어 공기압',lampWire:'램프(전구)',smartKeyBattery:'스마트키 배터리',washerFluid:'워셔액',breakOil:'브레이크 오일',engineOil:'엔진 오일'};
+const HD_WARN_ITEM={engineOil:'엔진오일',breakOil:'브레이크 오일',tirePressureLamp:'타이어 위치교환',washerFluid:'',lampWire:'',smartKeyBattery:'',lowFuelLight:''};
+// 현대 디벨로퍼스 오류 코드 안내
+const HD_ERR={'4002':'요청 값 오류','4011':'인증 오류 (다시 연결 필요)','4012':'로그인 만료 (다시 연결 필요)','4014':'약관 미등록 상태','4016':'서비스 인증 값 오류','4041':'커넥티드 서비스(블루링크) 미가입 또는 무료기간 종료 차량','4043':'커넥티드 서비스 계약자 정보 없음','4045':'데이터 없음 (장기간 운행하지 않았거나 전송 지연)','4046':'보유 차량이 없는 계정','4047':'동의 이력 없음','4120':'먼저 호출해야 하는 API가 있음','5005':'개인정보 제3자 제공 미동의','5006':'이 API를 쓸 권한이 없음 (콘솔에서 API 사용 신청 필요)','5007':'등록되지 않은 서비스','5008':'서비스 ID 오류','5032':'데이터 조회를 지원하지 않는 차량','5041':'응답 시간 초과','404':'경로가 다름 (HD_PATHS로 수정)','403':'권한 없음','500':'현대 서버 오류'};
+const hdErrText=c=>c?(HD_ERR[String(c)]?`${HD_ERR[String(c)]} [${c}]`:`오류 [${c}]`):'';
+(function(){if(inFrame)return;const m=location.hash.match(/^#hd-(ok|denied|error)$/);if(!m)return;hdReturn=m[1];history.replaceState(null,'',location.pathname+location.search+'#garage')})();
+const hdOn=()=>!inFrame&&mode==='local'&&!!lsGet(HD_ID,'');
+async function hdApi(path,body){
+  const r=await fetch(pushServer()+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:lsGet(HD_ID,''),...(body||{})})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){const e=new Error(j.error||('server '+r.status));e.code=j.error;e.hcode=j.code;e.detail=j.detail;throw e}
+  return j;
+}
+function hdConnect(){
+  if(!pushServer())return toast('먼저 차계부 서버 주소를 설정해 주세요 (주행거리 알림 → 알림 서버 주소)');
+  let id=lsGet(HD_ID,'');if(!id){id=newId()+newId();lsSet(HD_ID,id)}
+  if(V())lsSet(HD_VEH,V().id);
+  location.href=pushServer()+'/hd/login?id='+encodeURIComponent(id)+'&return='+encodeURIComponent(location.origin+location.pathname);
+}
+async function hdRefreshStatus(){
+  try{hd.info=await hdApi('/hd/status',{});hd.state=hd.info.connected?(hd.info.carId?'on':'pick'):'off'}
+  catch(e){hd.state=e.code==='not-configured'?'no-config':'error';hd.err=e.detail||e.message}
+  renderHdUI();
+}
+function applyHdOdometers(rows){
+  const v=S.vehicles.find(x=>x.id===lsGet(HD_VEH,''))||V();if(!v)return 0;
+  v.log=v.log||{};v.logSrc=v.logSrc||{};let n=0;
+  rows.forEach(r=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(r.date||'')||!(r.km>0))return;if(v.log[r.date]!==r.km||v.logSrc[r.date]!=='bl'){v.log[r.date]=r.km;v.logSrc[r.date]='bl';n++}});
+  if(n){syncOdo(v);saveGarage();render();if(v.log[today()]!=null)pushDone(today())}
+  return n;
+}
+async function hdPull(force){
+  if(!hdOn())return;
+  hd.state='pulling';renderHdUI();
+  try{
+    const j=await hdApi('/hd/odometer',{force:!!force});
+    const n=applyHdOdometers(j.odometers||[]);lsSet(HD_LAST,String(Date.now()));hd.state='on';
+    if(j.odometers&&j.odometers.length&&hd.info)hd.info.last=j.odometers[j.odometers.length-1];
+    if(force||n)toast(n?`블루링크 주행거리 ${n}일치를 기록했어요`:'블루링크 주행거리가 이미 최신이에요');
+  }catch(e){
+    hd.state=e.code==='need-login'?'relogin':e.code==='no-car'?'pick':e.code==='not-connected'?'off':'error';hd.err=e.detail||e.message;hd.code=e.hcode||null;
+    if(force)toast(e.code==='need-login'?'블루링크 로그인이 만료됐어요. 다시 연결해 주세요':'블루링크에서 주행거리를 가져오지 못했어요');
+  }
+  renderHdUI();
+}
+async function hdAfterLoad(){
+  if(inFrame||mode!=='local')return;
+  if(hdReturn==='ok')toast('블루링크를 연결했어요');
+  else if(hdReturn==='denied')toast('블루링크 연결을 취소했어요');
+  else if(hdReturn==='error')toast('블루링크 연결 중 오류가 났어요. 서버 설정을 확인해 주세요');
+  if(!hdOn()||!pushServer())return renderHdUI();
+  hd.state='checking';renderHdUI();
+  await hdRefreshStatus();
+  if(hd.state==='on'&&(hdReturn==='ok'||lsGet(HD_AUTO,'1')==='1')){await hdPull(hdReturn==='ok');hdVehicle(false)}
+}
+async function hdVehicle(force){
+  if(!hdOn()||!hd.info||!hd.info.carId)return;
+  try{hd.vehicle=await hdApi('/hd/vehicle',{force:!!force});if(force)toast('차량 상태를 새로 가져왔어요')}
+  catch(e){if(e.code==='need-login'){hd.state='relogin'}if(force)toast('차량 상태를 가져오지 못했어요')}
+  renderHdUI();if(tab()==='home')render();
+}
+function hdWarnOn(){const w=(hd.vehicle&&hd.vehicle.warnings)||{};return Object.keys(HD_WARN_LABEL).filter(k=>w[k]===true)}
+async function hdCheck(){
+  openSheet(`<div class="sh-h"><b>블루링크 API 점검</b><button class="x" data-a="close">✕</button></div><div class="hint">현대 디벨로퍼스의 각 데이터 API가 응답하는지 확인하는 중…</div>`);
+  try{
+    const j=await hdApi('/hd/check',{});
+    const rows=j.results.map(r=>`<div class="row" style="padding:9px 0;border-bottom:1px solid rgba(34,55,92,.6);align-items:flex-start"><div style="min-width:0"><b style="font-size:14px">${r.ok?'✅':'⚠️'} ${esc(({carlist:'차량 리스트',contract:'가입일·무료 종료일',odometer:'누적 운행 거리',dte:'주행 가능 거리',evBattery:'EV 배터리',evCharging:'EV 충전 상태'})[r.key]||((HD_WARN_LABEL[r.key]||r.key)+' 경고등'))}</b><div class="hint" style="margin:2px 0 0;word-break:break-all">${esc(r.path)}</div></div><div style="font-size:12.5px;text-align:right;color:${r.ok?'var(--ok)':'var(--warn)'};max-width:45%">${r.ok?'정상':esc(hdErrText(r.code||r.status))}</div></div>`).join('');
+    openSheet(`<div class="sh-h"><b>블루링크 API 점검</b><button class="x" data-a="close">✕</button></div>
+      <div class="hint" style="margin:0 0 8px">${j.stage==='prd'?'상용(prd)':'개발(dev)'} 환경 · ⚠️ 항목은 오른쪽 사유를 확인하세요</div>${rows}
+      <div class="hint" style="margin-top:12px">· [5006] 권한 없음 → 디벨로퍼스 콘솔에서 그 API 사용을 신청하세요.<br>· [404] 경로가 다름 → API 규격서의 경로를 GitHub Variable <b>HD_PATHS</b>에 넣고 서버 배포를 다시 실행하세요(가이드 참고).<br>· [5005] 제3자 제공 미동의 → 동의 절차가 필요해요. 이 결과 화면을 캡처해서 알려 주세요.</div>`);
+  }catch(e){openSheet(`<div class="sh-h"><b>블루링크 API 점검</b><button class="x" data-a="close">✕</button></div><div class="hint">${e.code==='need-login'?'로그인이 만료됐어요. 다시 연결해 주세요.':'서버에 연결하지 못했어요.'}</div>`)}
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&hd.state==='on'&&lsGet(HD_AUTO,'1')==='1'&&Date.now()-hdLastVis>30*60000){hdLastVis=Date.now();hdPull(false)}});
+function hdBox(){
+  const st=hd.state,info=hd.info||{},auto=lsGet(HD_AUTO,'1')==='1';
+  const intro=`<div class="hint" style="margin:0 0 6px">블루링크(현대 디벨로퍼스)에서 누적 주행거리를 받아와 '오늘의 주행'에 자동으로 기록해요. 매일 직접 입력하지 않아도 돼요.</div>`;
+  if(!pushServer())return intro+`<div class="note" style="margin:8px 0 0">차계부 서버가 필요해요. 설치 가이드 4단계(알림 서버)와 6단계(블루링크)를 진행한 뒤, 주행거리 알림 카드의 '알림 서버 주소'에 서버 주소를 넣어 주세요.</div>`;
+  if(st==='no-config')return intro+`<div class="note" style="margin:8px 0 0">서버에 블루링크 설정(HD_CLIENT_ID, HD_CLIENT_SECRET)이 아직 없어요. 설치 가이드 6단계를 확인해 주세요.</div>`;
+  if(!hdOn()||st==='off')return intro+`<div class="btns"><button class="btn primary" data-a="hdconnect">블루링크 연결</button></div><div class="hint">현대자동차 통합계정(블루링크 계정)으로 로그인하고, 차량 데이터 제공에 동의하면 끝이에요.</div>`;
+  if(st==='checking')return intro+`<div class="hint">연결 상태를 확인하는 중…</div>`;
+  const cars=info.cars||[],car=cars.find(c=>c.carId===info.carId);
+  if(st==='pick')return intro+`<div style="font-size:14px;margin-top:6px">연결할 차량을 골라 주세요</div><div class="btns" style="flex-wrap:wrap">${cars.length?cars.map(c=>`<button class="btn ghost" data-a="hdpick" data-c="${esc(c.carId)}">${esc(c.nickname||c.name||c.carId)}</button>`).join(''):`<div class="hint">블루링크 계정에서 차량을 찾지 못했어요.${info.carError?' ('+esc(info.carError)+')':''}</div>`}</div>`;
+  const lv=S.vehicles.find(x=>x.id===lsGet(HD_VEH,''));
+  const last=info.last;
+  const msg={pulling:'<span style="color:var(--accent)">주행거리를 가져오는 중…</span>',relogin:'<span style="color:var(--warn)">블루링크 로그인이 만료됐어요. 다시 연결해 주세요</span>',error:`<span style="color:var(--bad)">가져오지 못했어요${hd.code?' · '+esc(hdErrText(hd.code)):''}</span>${hd.err?`<div class="hint" style="word-break:break-all">${esc(String(hd.err).slice(0,180))}</div>`:''}`}[st]||'';
+  return `<div class="row"><div style="min-width:0"><b style="font-size:14.5px">${esc(car?(car.nickname||car.name):'블루링크 차량')}</b>${car&&car.nickname&&car.name?`<span class="hint" style="margin-left:6px">${esc(car.name)}</span>`:''}
+    <div class="hint" style="margin-top:2px">최근 블루링크 주행거리 <b style="color:var(--text)">${last?`${fmt(last.km)}km · ${dot(last.date)}`:'아직 없음'}</b> · 가져온 시각 ${ago(+lsGet(HD_LAST,'0'))}</div></div></div>
+   ${msg?`<div class="hint">${msg}</div>`:''}
+   ${hdStatusBlock()}
+   ${info.stage==='dev'?`<div class="note info" style="margin:10px 0 0;font-size:12.5px">개발 프로젝트로 연결돼 있어요. 위 차량 이름이 내 차가 아니라면 현대의 테스트 데이터예요. 그때는 디벨로퍼스에서 상용화 신청이 필요해요.</div>`:''}
+   <div class="row" style="margin-top:12px"><div style="font-size:13.5px">앱을 열 때 자동으로 기록<div class="hint" style="margin:2px 0 0">기록할 차량: <b style="color:var(--text)">${esc(lv?lv.name:(V()?V().name:'-'))}</b>${lv&&V()&&lv.id!==V().id?` · <a class="link" data-a="hdveh">지금 차량으로 바꾸기</a>`:''}</div></div><button class="switch ${auto?'on':''}" data-a="hdauto" aria-label="자동 기록 켜기/끄기"></button></div>
+   <div class="btns">${st==='relogin'?`<button class="btn primary" data-a="hdconnect">다시 연결</button>`:`<button class="btn primary" data-a="hdpull">지금 가져오기</button>`}<button class="btn ghost" style="flex:none" data-a="hdcheck">API 점검</button><button class="btn ghost" style="flex:none" data-a="hddisconnect">연결 해제</button></div>`;
+}
+function hdStatusBlock(){
+  const v=hd.vehicle;
+  if(!v)return `<div class="hint" style="margin-top:10px">차량 상태(주행 가능 거리 · 경고등)는 연결 후 자동으로 가져와요. <a class="link" data-a="hdvrefresh">지금 가져오기</a></div>`;
+  const w=v.warnings||{},er=v.errors||{};
+  const chips=Object.keys(HD_WARN_LABEL).map(k=>{const on=w[k]===true,unk=w[k]==null;return `<span class="lamp ${on?'on':unk?'unk':'ok'}" title="${unk&&er[k]?esc(hdErrText(er[k])):''}">${on?'⚠':unk?'–':'✓'} ${HD_WARN_LABEL[k]}</span>`}).join('');
+  const c=v.contract||{};
+  return `<div class="hdstat"><div class="row"><div><div class="hint" style="margin:0">주행 가능 거리</div><b style="font-size:17px">${v.dte!=null?fmt(v.dte)+'km':'–'}</b></div>
+    <div style="text-align:right"><div class="hint" style="margin:0">블루링크 무료 종료일</div><b style="font-size:14px">${c.freeEnd?dot(c.freeEnd):(er.contract?'확인 불가':'–')}</b></div></div>
+    ${v.evBattery!=null?`<div class="hint">EV 배터리 ${v.evBattery}%${v.evCharging?' · 충전 중':''}</div>`:''}
+    <div class="hint" style="margin:10px 0 6px">경고등 <a class="link" style="float:right" data-a="hdvrefresh">새로고침</a></div><div class="lamps">${chips}</div>
+    ${Object.keys(er).length?`<div class="hint">– 표시는 아직 가져올 수 없는 항목이에요. 'API 점검'에서 이유를 볼 수 있어요.</div>`:''}</div>`;
+}
+function renderHdUI(){const b=document.getElementById('hdbox');if(b)b.innerHTML=hdBox()}
+
 let authReturn=null;
 (function handleAuthReturn(){
   if(inFrame)return;

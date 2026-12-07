@@ -1,0 +1,9 @@
+# Cloudflare / Node
+.wrangler/
+node_modules/
+.dev.vars
+# 비밀값 파일은 올리지 않아요
+*.secret
+vapid_private.txt
+vapid_public.txt
+.DS_Store

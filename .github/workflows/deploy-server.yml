@@ -1,0 +1,74 @@
+# 알림·블루링크 서버(push-server 폴더)를 Cloudflare Workers에 배포해요.
+# push-server 폴더가 바뀌어 main 브랜치에 올라오면 자동으로 실행돼요. Actions 탭에서 직접 실행할 수도 있어요.
+# 처음 실행하면 KV 저장소와 푸시 알림 키(VAPID)를 자동으로 만들어요.
+name: 서버 배포 (Cloudflare Workers)
+
+on:
+  push:
+    branches: [main]
+    paths: ['push-server/**', '.github/workflows/deploy-server.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: worker
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    defaults:
+      run:
+        working-directory: push-server
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: 필수 설정 확인
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::GitHub Secrets에 CLOUDFLARE_API_TOKEN 과 CLOUDFLARE_ACCOUNT_ID 를 먼저 넣어 주세요. (가이드 3단계)"
+            exit 1
+          fi
+
+      - name: 설정 채우기 (KV 저장소 자동 생성 포함)
+        env:
+          KV_ID: ${{ vars.CF_KV_ID }}
+          VAPID_SUBJECT: ${{ vars.VAPID_SUBJECT }}
+          ALLOWED_ORIGIN: ${{ vars.ALLOWED_ORIGIN }}
+          HD_CLIENT_ID: ${{ vars.HD_CLIENT_ID }}
+          HD_STAGE: ${{ vars.HD_STAGE }}
+          HD_PATHS: ${{ vars.HD_PATHS }}
+        run: node configure.mjs
+
+      - name: 배포
+        run: npx --yes wrangler@4 deploy
+
+      - name: 푸시 알림 키 준비 (처음 한 번만 만들어요)
+        run: |
+          if npx --yes wrangler@4 secret list 2>/dev/null | grep -q 'VAPID_PRIVATE_JWK'; then
+            echo "푸시 알림 키가 이미 있어요. 그대로 써요."
+          else
+            d=$(mktemp -d)
+            node gen-vapid.mjs --out "$d"
+            npx --yes wrangler@4 secret put VAPID_PUBLIC_KEY < "$d/vapid_public.txt"
+            npx --yes wrangler@4 secret put VAPID_PRIVATE_JWK < "$d/vapid_private.txt"
+            rm -rf "$d"
+            echo "푸시 알림 키를 새로 만들어 서버에 저장했어요."
+          fi
+
+      - name: 블루링크 Client Secret 넣기 (있을 때만)
+        env:
+          HD_CLIENT_SECRET: ${{ secrets.HD_CLIENT_SECRET }}
+        run: |
+          if [ -n "$HD_CLIENT_SECRET" ]; then
+            printf '%s' "$HD_CLIENT_SECRET" | npx --yes wrangler@4 secret put HD_CLIENT_SECRET
+          else
+            echo "블루링크 Client Secret 이 없어서 건너뛰어요."
+          fi
+
+      - name: 서버 주소 안내
+        run: |
+          echo "배포 완료! 서버 주소는 위 '배포' 단계 로그의 https://chagyebu-push.○○.workers.dev 예요." >> "$GITHUB_STEP_SUMMARY"
+          echo "이 주소를 GitHub Variables 의 PUSH_SERVER 에 넣고 '앱 배포'를 한 번 더 실행하세요." >> "$GITHUB_STEP_SUMMARY"
