@@ -13,6 +13,12 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="차계부">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script>/* 화면 모드: 자동(휴대폰 설정) · 밝게 · 어둡게 — 그리기 전에 정해서 깜빡임 없이 */
+(function(){var p='auto';try{p=localStorage.getItem('chagyebu.theme')||'auto'}catch(e){}
+var d=p==='auto'?!(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches):p==='dark';
+document.documentElement.setAttribute('data-theme',d?'dark':'light');
+var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?'#0F1724':'#F3F5F9';
+var b=document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]');if(b)b.content=d?'black-translucent':'default'})()</script>
 <style>
 :root{--bg:#0a1220;--bg2:#0f1a2d;--card:#14213a;--card2:#1a2a47;--line:#22375c;--text:#eef3fb;--sub:#8da2c3;--dim:#5f7396;--accent:#3fb8e6;--accent2:#1f7fd1;--ok:#34c38f;--warn:#f5b041;--bad:#ff5d5d;--kp:#3fb8e6;--kr:#f59e42;--ke:#a78bfa}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -529,6 +535,55 @@ textarea.io{min-height:76px;max-height:120px;border:0;font-size:11.5px;color:var
   .sheet{padding-top:16px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ---------- 밝은 화면 (2026-12-16) : 어두운 화면 색은 위 그대로, 아래는 data-theme=light 일 때만 ---------- */
+:root{color-scheme:dark;--yb:#34466A}
+:root[data-theme=light]{color-scheme:light;--yb:#B9C3D1;--bg:#F3F5F9;--bg2:#EAEEF4;--card:#FFFFFF;--card2:#F1F4F8;--line:#E0E6EE;--text:#111A28;--sub:#5A6678;--dim:#7F8A9B;--accent:#1B87C9;--accent2:#166FA6;--ok:#1E9A6B;--warn:#B8740F;--bad:#D6443B}
+[data-theme=light] .form input[type=date]{color-scheme:light}
+[data-theme=light] .card{box-shadow:0 1px 2px rgba(17,26,40,.04)}
+[data-theme=light] .cluster{background:radial-gradient(90% 70% at 50% 38%,#FFFFFF 0%,#EDF1F7 62%,var(--bg) 100%)}
+[data-theme=light] .cl-odo .dg{color:var(--text)}
+[data-theme=light] .cl-meta{border-top-color:rgba(17,26,40,.08)}
+[data-theme=light] .cl-meta .m+.m{border-left-color:rgba(17,26,40,.08)}
+[data-theme=light] .cl-ic{background:rgba(17,26,40,.05)}
+[data-theme=light] .cl-man{background:rgba(17,26,40,.06)}
+[data-theme=light] .cl-shade{background:linear-gradient(180deg,rgba(243,245,249,.9) 0%,rgba(243,245,249,.55) 40%,rgba(243,245,249,.15) 62%,rgba(243,245,249,.96) 100%)}
+[data-theme=light] .hero,[data-theme=light] .welcome{background:radial-gradient(120% 90% at 85% 0%,#D9EAF9 0%,#EBF2FA 48%,#F8FAFC 100%);border-color:#D7E2EE}
+[data-theme=light] .hero.has-photo{background:#E8EDF4}
+[data-theme=light] .hero-cam{background:rgba(17,26,40,.06);border-color:rgba(17,26,40,.1);color:var(--sub)}
+[data-theme=light] .vprev{background:radial-gradient(120% 100% at 80% 0%,#D9EAF9 0%,#EBF2FA 50%,#F8FAFC 100%);border-color:#D7E2EE}
+[data-theme=light] .vthumb{background:#E8EDF4}
+[data-theme=light] .credit{color:var(--sub)}
+[data-theme=light] .mbadge{color:#0E5F8E}[data-theme=light] .mbadge b{color:var(--text)}
+[data-theme=light] .swatches button{box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+[data-theme=light] .swatches button.on{box-shadow:0 0 0 2px var(--bg2),inset 0 0 0 1px rgba(0,0,0,.18)}
+[data-theme=light] .bar,[data-theme=light] .split{background:#E3E8EF}
+[data-theme=light] .btn.primary,[data-theme=light] .fab,[data-theme=light] .ch.on,[data-theme=light] .blb{color:#fff}
+[data-theme=light] .item .acts .btn.primary{color:var(--accent);background:rgba(27,135,201,.1)}
+[data-theme=light] .vpick .ch.on .vdot{background:#fff!important}
+[data-theme=light] .btn.glass{background:rgba(17,26,40,.06);border-color:rgba(17,26,40,.1)}
+[data-theme=light] .tabbar{background:rgba(255,255,255,.95)}
+[data-theme=light] .tabbar button.on svg{background:rgba(27,135,201,.12)}
+[data-theme=light] .kinds button.on{background:rgba(27,135,201,.1)}
+[data-theme=light] .fab{box-shadow:0 6px 18px rgba(27,135,201,.3)}
+[data-theme=light] .sheet-bg{background:rgba(17,26,40,.35)}
+[data-theme=light] .msug{box-shadow:0 12px 32px rgba(17,26,40,.15)}
+[data-theme=light] .note{color:#7A4E07;background:rgba(184,116,15,.08);border-color:rgba(184,116,15,.28)}
+[data-theme=light] .note.info,[data-theme=light] .note.bell{color:#0E5F8E;background:rgba(27,135,201,.07);border-color:rgba(27,135,201,.25)}
+[data-theme=light] .f-warn{color:#8A5608}
+[data-theme=light] .tlist span button{background:rgba(17,26,40,.06)}
+[data-theme=light] .switch{background:#CBD3DE}[data-theme=light] .switch.on{background:var(--accent)}
+[data-theme=light] .toast{background:#1B2433;color:#F3F6FA}
+[data-theme=light] .up-bar{background:#E3E8EF}[data-theme=light] .up-bar i{background:#9AA5B5}
+.fold>summary{cursor:pointer;font-size:15px;font-weight:700;list-style:none;display:flex;align-items:center;gap:8px;padding:2px 0}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary::before{content:'';width:7px;height:7px;border-right:2px solid var(--dim);border-bottom:2px solid var(--dim);transform:rotate(-45deg);margin:0 2px}
+.fold[open]>summary::before{transform:rotate(45deg)}
+.fold>summary span{font-size:12px;color:var(--dim);font-weight:400}
+/* 화면 모드 고르기 */
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:12px;padding:4px;border-radius:12px;background:var(--bg2)}
+.seg button{padding:9px 0;border-radius:9px;font-size:14px;color:var(--sub)}
+.seg button.on{background:var(--card2);color:var(--text);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+[data-theme=light] .seg button.on{background:#fff;box-shadow:0 1px 3px rgba(17,26,40,.12)}
 </style>
 </head>
 <body>
@@ -1051,12 +1106,12 @@ function chartSVG(months,sel){
   const W=340,H=180,pl=36,pr=4,pt=10,pb=24,ch=H-pt-pb;
   const msum=m=>KEYS.reduce((a,k)=>a+(m[k]||0),0);const max=niceMax(Math.max(0,...months.map(msum)));
   const bw=(W-pl-pr)/12;let s='';
-  [0,.5,1].forEach(f=>{const y=pt+ch*(1-f);s+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="#22304A" stroke-width="1" ${f?'stroke-dasharray="2 4"':''}/><text x="${pl-6}" y="${y+4}" text-anchor="end" font-size="10" fill="#7A889F">${f?shortWon(max*f):'0'}</text>`});
+  [0,.5,1].forEach(f=>{const y=pt+ch*(1-f);s+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" style="stroke:var(--line)" stroke-width="1" ${f?'stroke-dasharray="2 4"':''}/><text x="${pl-6}" y="${y+4}" text-anchor="end" font-size="10" style="fill:var(--dim)">${f?shortWon(max*f):'0'}</text>`});
   months.forEach((m,i)=>{
     const x=pl+i*bw+bw*.22,w=bw*.56;let y=pt+ch;
     const on=sel===i;
     KEYS.forEach(k=>{if(m[k]>0){const h=Math.max(1.5,ch*m[k]/max);y-=h;s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${KIND[k].hex}" opacity="${sel===null||on?1:.35}"/>`;y-=1}});
-    s+=`<text x="${x+w/2}" y="${H-8}" text-anchor="middle" font-size="10.5" fill="${on?'#EEF2F7':'#7A889F'}" font-weight="${on?700:400}">${i+1}</text>`;
+    s+=`<text x="${x+w/2}" y="${H-8}" text-anchor="middle" font-size="10.5" style="fill:${on?'var(--text)':'var(--dim)'}" font-weight="${on?700:400}">${i+1}</text>`;
     s+=`<rect x="${pl+i*bw}" y="0" width="${bw}" height="${H}" fill="transparent" data-a="smonth" data-m="${i}" style="cursor:pointer"/>`;
   });
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="월별 지출 막대 차트">${s}</svg>`;
@@ -1073,8 +1128,8 @@ function monthDriven(v,y){
 }
 function simpleBars(vals,hex,unit){
   const W=340,H=130,pl=36,pt=8,pb=22,ch=H-pt-pb,max=niceMax(Math.max(0,...vals)),bw=(W-pl-4)/12;let s='';
-  [0,1].forEach(f=>{const y=pt+ch*(1-f);s+=`<line x1="${pl}" x2="${W-4}" y1="${y}" y2="${y}" stroke="#22304A" ${f?'stroke-dasharray="2 4"':''}/><text x="${pl-6}" y="${y+4}" text-anchor="end" font-size="10" fill="#7A889F">${f?(max>=10000?(max/10000)+'만':fmt(max)):'0'}</text>`});
-  vals.forEach((v,i)=>{const x=pl+i*bw+bw*.22,w=bw*.56,h=v?Math.max(1.5,ch*v/max):0;if(h)s+=`<rect x="${x}" y="${pt+ch-h}" width="${w}" height="${h}" rx="2" fill="${hex}"><title>${i+1}월 ${fmt(v)}${unit}</title></rect>`;s+=`<text x="${x+w/2}" y="${H-7}" text-anchor="middle" font-size="10.5" fill="#7A889F">${i+1}</text>`});
+  [0,1].forEach(f=>{const y=pt+ch*(1-f);s+=`<line x1="${pl}" x2="${W-4}" y1="${y}" y2="${y}" style="stroke:var(--line)" ${f?'stroke-dasharray="2 4"':''}/><text x="${pl-6}" y="${y+4}" text-anchor="end" font-size="10" style="fill:var(--dim)">${f?(max>=10000?(max/10000)+'만':fmt(max)):'0'}</text>`});
+  vals.forEach((v,i)=>{const x=pl+i*bw+bw*.22,w=bw*.56,h=v?Math.max(1.5,ch*v/max):0;if(h)s+=`<rect x="${x}" y="${pt+ch-h}" width="${w}" height="${h}" rx="2" fill="${hex}"><title>${i+1}월 ${fmt(v)}${unit}</title></rect>`;s+=`<text x="${x+w/2}" y="${H-7}" text-anchor="middle" font-size="10.5" style="fill:var(--dim)">${i+1}</text>`});
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="월별 주행거리">${s}</svg>`;
 }
 function driveSection(v,y,yr,sum){
@@ -1137,7 +1192,7 @@ function viewStats(){
   ${statScope==='active'?driveSection(v,statYear,yr,sum).replace('<div class="sec">','<div class="sec first">'):''}
   ${statScope==='all'&&S.vehicles.length>1?(()=>{const per=S.vehicles.map(x=>[x,yr.filter(r=>r.vehicleId===x.id).reduce((a,r)=>a+total(r),0)]);const mx=Math.max(1,...per.map(p=>p[1]));return `<div class="sec first"><h3>차량별 지출</h3><div class="card">${per.map(([x,a])=>`<div class="hbar"><div class="row"><div><i class="vdot" style="background:${vHex(x.id)}"></i>${esc(x.name)}</div><div><b>${won(a)}</b> <span>${sum?Math.round(a/sum*100):0}%</span></div></div><div class="bar"><i style="width:${a/mx*100}%;background:${vHex(x.id)}"></i></div></div>`).join('')}</div></div>`})():''}
   <div class="sec"><h3>지출이 큰 항목</h3><div class="card">${topList.length?topList.map(([t,a],i)=>`<div class="row" style="padding:8px 0;${i?'border-top:1px solid var(--line)':''}"><span>${i+1}. ${esc(t)}</span><b>${won(a)}</b></div>`).join(''):'<div class="empty" style="padding:14px">기록이 없어요</div>'}</div></div>
-  <div class="sec"><h3>연도별 지출</h3><div class="card">${yearly.map(([y,a])=>`<div class="hbar"><div class="row"><div>${y}년</div><b>${won(a)}</b></div><div class="bar"><i style="width:${a/ymax*100}%;background:${y===statYear?'var(--accent)':'#34466A'}"></i></div></div>`).join('')}</div></div>
+  <div class="sec"><h3>연도별 지출</h3><div class="card">${yearly.map(([y,a])=>`<div class="hbar"><div class="row"><div>${y}년</div><b>${won(a)}</b></div><div class="bar"><i style="width:${a/ymax*100}%;background:${y===statYear?'var(--accent)':'var(--yb)'}"></i></div></div>`).join('')}</div></div>
   </div></div>`;
 }
 
@@ -1149,10 +1204,12 @@ function viewGarage(){
   <div class="sec" style="margin-top:10px"><h3>등록 차량 <a data-a="addv">+ 차량 추가</a></h3>
   <div class="card" style="padding:4px 15px">${S.vehicles.length?S.vehicles.map(x=>`<div class="vcard"><div class="vthumb">${photoOf(x)?`<img src="${photoOf(x)}" alt="">`:carSVG(x.body,x.color,'t'+x.id)}</div><div style="flex:1;min-width:0"><b>${esc(x.name)}</b>${v&&x.id===v.id?'<span class="on">사용 중</span>':''}<div style="font-size:12.5px;color:var(--sub)">${esc([x.model,x.plate,fmt(curOdo(x))+'km'].filter(Boolean).join(' · '))}</div></div>
   <div style="display:flex;gap:6px">${v&&x.id===v.id?'':`<button class="btn ghost sm" data-a="pickv" data-id="${x.id}">선택</button>`}<button class="btn ghost sm" data-a="editv" data-id="${x.id}">수정</button></div></div>`).join(''):'<div class="empty">등록된 차량이 없어요</div>'}</div></div>
+  <div class="sec"><h3>화면</h3><div class="card"><b style="font-size:14.5px">화면 모드</b><div class="hint" style="margin-top:2px">자동은 휴대폰의 다크 모드 설정을 따라가요</div>
+   <div class="seg" role="radiogroup" aria-label="화면 모드">${[['auto','자동'],['light','밝게'],['dark','어둡게']].map(([k,l])=>`<button role="radio" aria-checked="${themePref()===k}" class="${themePref()===k?'on':''}" data-a="theme" data-k="${k}">${l}</button>`).join('')}</div></div></div>
   <div class="sec"><h3>주행거리 알림</h3><div class="card">
    <div class="row"><div><b style="font-size:14.5px">매일 주행거리 입력 알림</b><div class="hint" style="margin-top:2px">설정한 시간이 지나도 오늘 기록이 없으면 홈에 알림을 띄워요</div></div><button class="switch ${S.reminder&&S.reminder.on?'on':''}" data-a="remtoggle" aria-label="알림 켜기/끄기"></button></div>
    <div class="tlist">${((S.reminder&&S.reminder.times)||[]).slice().sort().map(t=>`<span>${t}<button data-a="deltime" data-t="${t}" aria-label="삭제">✕</button></span>`).join('')||'<span style="padding-right:11px;color:var(--sub)">알림 시간이 없어요</span>'}</div>
-   <div class="dinput"><input type="time" id="newtime" value="08:00" style="color-scheme:dark"><button class="btn ghost" data-a="addtime">시간 추가</button></div>
+   <div class="dinput"><input type="time" id="newtime" value="08:00"><button class="btn ghost" data-a="addtime">시간 추가</button></div>
    <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">${pushBlock()}</div></div></div>
   </div><div class="col">
   ${inFrame?'':`<div class="sec first"><h3>블루링크 연동</h3><div class="card" id="hdbox">${hdBox()}</div></div>`}
@@ -1161,7 +1218,7 @@ function viewGarage(){
    <div style="font-size:13.5px">마지막 백업 <b>${(()=>{const t=+lsGet(LB_KEY,'0');return t?`${dot(toISO(new Date(t)))} (${ago(t)})`:'아직 없음'})()}</b></div>
    <div class="btns"><button class="btn primary" data-a="filebackup">드라이브에 백업</button><label class="btn ghost" style="cursor:pointer">백업 파일 불러오기<input type="file" id="restorefile" accept=".txt,.json,text/plain,application/json" hidden></label></div>
    <div class="hint">백업: 공유 화면에서 <b style="color:var(--text)">Drive</b>를 고르고 저장할 폴더를 정하면 끝이에요.<br>복원: 파일 선택 창에서 <b style="color:var(--text)">Drive</b>를 눌러 '마이차계부_백업_날짜' 파일을 고르세요.</div></div></div>
-  <div class="sec"><h3>구글 드라이브 자동 동기화 <span style="font-size:12px;color:var(--dim);font-weight:400">고급 · Google Cloud 설정 필요</span></h3><div class="card" id="gdbox">${driveBox()}</div></div>`}
+  ${gClientId()?`<div class="sec"><h3>구글 드라이브 자동 동기화 <span style="font-size:12px;color:var(--dim);font-weight:400">고급 · Google Cloud 설정 필요</span></h3><div class="card" id="gdbox">${driveBox()}</div></div>`:`<div class="sec"><details class="fold"><summary>구글 드라이브 자동 동기화 <span>고급 · Google Cloud 설정 필요</span></summary><div class="card" id="gdbox" style="margin-top:10px">${driveBox()}</div></details></div>`}`}
   <div class="sec"><h3>데이터 저장</h3>
   <div class="note info" style="margin:0">${mode==='local'&&isStandalone()?'이 휴대폰의 차계부 앱에 저장돼요. 휴대폰을 바꾸거나 앱을 지우기 전에 아래 백업을 꼭 해 두세요.':mode==='db'?'내 계정에 저장되고 있어요. 이 링크를 열면 다른 기기에서도 같은 기록이 보여요. 다른 사람에게 공유해도 내 기록은 보이지 않아요.':'지금은 이 브라우저에만 저장돼요. 브라우저 데이터를 지우면 기록이 사라질 수 있으니 아래 백업을 이용해 주세요.'}</div>
   ${hasLocal?`<div class="card" style="margin-top:10px"><div style="font-size:14px">이 브라우저에 예전에 저장한 기록이 있어요.</div><div class="btns"><button class="btn ghost" data-a="migrate">계정으로 옮겨오기</button></div></div>`:''}
@@ -1465,6 +1522,7 @@ document.addEventListener('click',async e=>{
     case 'filebackup':fileBackup();break;
     case 'hdconnect':hdConnect();break;
     case 'hdagree':hdAgree();break;
+    case 'theme':{try{localStorage.setItem(THEME_KEY,d.k)}catch(e){}applyTheme();render();toast(d.k==='auto'?'휴대폰 설정을 따라가요':d.k==='light'?'밝은 화면으로 바꿨어요':'어두운 화면으로 바꿨어요');break}
     case 'hdpull':hdPull(true);break;
     case 'hdhome':hdPull(true).then(()=>hdVehicle(true));break;
     case 'hdvrefresh':hdVehicle(true);break;
@@ -1683,9 +1741,9 @@ async function hdCheck(){
   openSheet(`<div class="sh-h"><b>블루링크 API 점검</b><button class="x" data-a="close">✕</button></div><div class="hint">현대 디벨로퍼스의 각 데이터 API가 응답하는지 확인하는 중…</div>`);
   try{
     const j=await hdApi('/hd/check',{});
-    const rows=j.results.map(r=>`<div class="row" style="padding:9px 0;border-bottom:1px solid var(--line);align-items:flex-start"><div style="min-width:0"><b style="font-size:14px">${r.ok?'✅':'⚠️'} ${esc(({carlist:'차량 리스트',contract:'가입일·무료 종료일',odometer:'누적 운행 거리',dte:'주행 가능 거리',evBattery:'EV 배터리',evCharging:'EV 충전 상태'})[r.key]||((HD_WARN_LABEL[r.key]||r.key)+' 경고등'))}</b><div class="hint" style="margin:2px 0 0;word-break:break-all">${esc(r.path)}</div></div><div style="font-size:12.5px;text-align:right;color:${r.ok?'var(--ok)':'var(--warn)'};max-width:45%">${r.ok?'정상':esc(hdErrText(r.code||r.status))}</div></div>`).join('');
+    const rows=j.results.map(r=>`<div class="row" style="padding:9px 0;border-bottom:1px solid var(--line);align-items:flex-start"><div style="min-width:0"><b style="font-size:14px">${r.ok?'✅':'⚠️'} ${esc(({carlist:'차량 리스트',contract:'가입일·무료 종료일',odometer:'누적 운행 거리',dte:'주행 가능 거리',evBattery:'EV 배터리',evCharging:'EV 충전 상태'})[r.key]||((HD_WARN_LABEL[r.key]||r.key)+' 경고등'))}</b>${r.ok?'':`<div style="font-size:13px;color:var(--warn);margin-top:3px">${esc(hdErrText(r.code||r.status))}</div>`}<div class="hint" style="margin:2px 0 0;word-break:break-all">${esc(r.path)}</div></div><div style="font-size:12.5px;flex:none;color:${r.ok?'var(--ok)':'var(--warn)'}">${r.ok?'정상':'확인 필요'}</div></div>`).join('');
     openSheet(`<div class="sh-h"><b>블루링크 API 점검</b><button class="x" data-a="close">✕</button></div>
-      <div class="hint" style="margin:0 0 8px">${j.stage==='prd'?'상용(prd)':'개발(dev)'} 환경 · ⚠️ 항목은 오른쪽 사유를 확인하세요</div>${rows}
+      <div class="hint" style="margin:0 0 8px">${j.stage==='prd'?'상용(prd)':'개발(dev)'} 환경 · ⚠️ 항목은 이름 아래 사유를 확인하세요</div>${rows}
       <div class="hint" style="margin-top:12px">· [5006] 권한 없음 → 디벨로퍼스 콘솔에서 그 API 사용을 신청하세요.<br>· [404] 경로가 다름 → API 규격서의 경로를 GitHub Variable <b>HD_PATHS</b>에 넣고 서버 배포를 다시 실행하세요(가이드 참고).<br>· [5005] 제3자 제공 미동의 → 「정보 제공 동의하기」 를 눌러 현대자동차 화면에서 동의해 주세요.</div>${j.results.some(r=>String(r.code)==='5005')?`<div class="btns"><button class="btn primary" data-a="hdagree">정보 제공 동의하기</button></div>`:''}`);
   }catch(e){openSheet(`<div class="sh-h"><b>블루링크 API 점검</b><button class="x" data-a="close">✕</button></div><div class="hint">${e.code==='need-login'?'로그인이 만료됐어요. 다시 연결해 주세요.':'서버에 연결하지 못했어요.'}</div>`)}
 }
@@ -1714,7 +1772,9 @@ function hdStatusBlock(){
   const v=hd.vehicle;
   if(!v)return `<div class="hint" style="margin-top:10px">차량 상태(주행 가능 거리 · 경고등)는 연결 후 자동으로 가져와요. <a class="link" data-a="hdvrefresh">지금 가져오기</a></div>`;
   const w=v.warnings||{},er=v.errors||{};
-  const chips=Object.keys(HD_WARN_LABEL).map(k=>{const on=w[k]===true,unk=w[k]==null;return `<span class="lamp ${on?'on':unk?'unk':'ok'}" title="${unk&&er[k]?esc(hdErrText(er[k])):''}">${on?'⚠':unk?'–':'✓'} ${HD_WARN_LABEL[k]}</span>`}).join('');
+  const ks=Object.keys(HD_WARN_LABEL),okK=ks.filter(k=>w[k]===false);
+  const chips=ks.filter(k=>w[k]!==false).sort((a,b)=>(w[b]===true)-(w[a]===true)).map(k=>{const on=w[k]===true;return `<span class="lamp ${on?'on':'unk'}" title="${!on&&er[k]?esc(hdErrText(er[k])):''}">${on?'⚠':'–'} ${HD_WARN_LABEL[k]}</span>`}).join('')
+    +(okK.length?`<span class="lamp ok" title="${esc(okK.map(k=>HD_WARN_LABEL[k]).join(', '))}">✓ ${okK.length===ks.length?'모두 정상':'나머지 '+okK.length+'개 정상'}</span>`:'');
   const c=v.contract||{};
   return `<div class="hdstat"><div class="row"><div><div class="hint" style="margin:0">주행 가능 거리</div><b style="font-size:17px">${v.dte!=null?fmt(v.dte)+'km':'–'}</b></div>
     <div style="text-align:right"><div class="hint" style="margin:0">블루링크 무료 종료일</div><b style="font-size:14px">${c.freeEnd?dot(c.freeEnd):(er.contract?'확인 불가':'–')}</b></div></div>
@@ -1841,6 +1901,13 @@ const PUSH_ID='chagyebu.pushId',PUSH_SRV='chagyebu.pushServer',PUSH_SYNC='chagye
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function isStandalone(){try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}}
 function lsGet(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}}
+// 화면 모드: auto(휴대폰 설정) · light · dark — 기기마다 따로 저장
+const THEME_KEY='chagyebu.theme',themeMQ=window.matchMedia?matchMedia('(prefers-color-scheme: light)'):null;
+const themePref=()=>{const p=lsGet(THEME_KEY,'auto');return ['auto','light','dark'].includes(p)?p:'auto'};
+function applyTheme(){const p=themePref(),dark=p==='auto'?!(themeMQ&&themeMQ.matches):p==='dark';
+  document.documentElement.setAttribute('data-theme',dark?'dark':'light');
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dark?'#0F1724':'#F3F5F9'}
+if(themeMQ){const f=()=>{if(themePref()==='auto')applyTheme()};themeMQ.addEventListener?themeMQ.addEventListener('change',f):themeMQ.addListener&&themeMQ.addListener(f)}
 function lsSet(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
 const pushServer=()=>(lsGet(PUSH_SRV,'')||PUSH_SERVER).trim().replace(/\/+$/,'');
 const push={state:'checking'};

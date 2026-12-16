@@ -79,6 +79,8 @@ chagyebu/
 - 날짜는 오늘, 주행거리는 블루링크/현재 km로 미리 채움. 공임·정비소(최근 4곳 칩, `chagyebu.shops`)·부품 규격·메모는 '더보기'로 접어 둠.
 - 정비 분류는 내용 문구로 자동 추정(`REPAIR_CAT_OF`). 주유는 금액만 넣어도 저장, 주유량·단가·가득은 선택.
 
+**화면 모드 (2026-12-16)**: `<html data-theme=dark|light>`. head 의 작은 스크립트가 그리기 전에 정해요(`chagyebu.theme` = auto|light|dark, auto 는 prefers-color-scheme). 밝은 화면 색은 `</style>` 바로 앞 `[data-theme=light]` 묶음에만 있어요 — 새 CSS 에 어두운 색을 박지 말고 토큰을 쓰고, 꼭 필요하면 밝은 화면 덮어쓰기도 같이 넣어요. 내 차량 → 화면 칸에서 고름. 밝은 화면 토큰: 배경 #F3F5F9, 카드 #FFFFFF, 글자 #111A28, 보조 #5A6678, 강조 #1B87C9.
+
 **디자인 토큰 (v2)**: 배경 #0F1724, 카드 #172234, 글자 #EEF2F7, 보조 #8A97AB, 강조 #4FB3E8, 주황 #F2A93B, 빨강 #F0625A, 초록 #3CC48F. 색은 상태 표시에만 써요. 숫자는 Saira Semi Condensed(`--num`), 본문은 Noto Sans KR.
 
 ## 5. 데이터 · 저장 구조
