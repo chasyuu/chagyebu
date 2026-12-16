@@ -56,3 +56,49 @@ console.log('hd tests passed');
   let o=await post2('/hd/odometer',{id:'user22222222',force:true}); assert.equal(o.s,502); assert.equal(o.j.code,'5005');
   console.log('hd vehicle/check tests passed');
 }
+
+// ---- 매일 밤 서버 수집(hdDaily) · 날짜별 보관함 ----
+{
+  const { hdDaily, hdMergeHist, hdHistRows, HD_HIST_DAYS } = await import('../push-server/worker.js');
+  // 보관함은 날짜별로 합치고 오래된 것부터 잘라요
+  const r0 = hdMergeHist({ hist: { '2026-01-01': 100 } }, [{ date: '2026-01-02', km: 150 }, { date: 'bad', km: 1 }, { date: '2026-01-03', km: 0 }]);
+  assert.deepEqual(hdHistRows(r0), [{ date: '2026-01-01', km: 100 }, { date: '2026-01-02', km: 150 }]);
+  const hist = {}; for (let i = 0; i < HD_HIST_DAYS + 10; i++) { const d = new Date(Date.UTC(2025, 0, 1 + i)); hist[d.toISOString().slice(0, 10)] = 1000 + i; }
+  const r1 = hdMergeHist({ hist }, []); const ks = Object.keys(r1.hist).sort();
+  assert.equal(ks.length, HD_HIST_DAYS); assert.equal(ks[0], '2025-01-11');
+
+  const st = {};
+  const kv = { get: async (k, t) => st[k] ? (t === 'json' ? JSON.parse(st[k]) : st[k]) : null, put: async (k, v) => { st[k] = v }, delete: async (k) => { delete st[k] },
+    list: async ({ prefix, cursor }) => { const all = Object.keys(st).filter((k) => k.startsWith(prefix)).sort(); const i = cursor ? +cursor : 0; const keys = all.slice(i, i + 2).map((name) => ({ name })); return { keys, list_complete: i + 2 >= all.length, cursor: String(i + 2) }; } };
+  const env3 = { ...env, SUBS: kv };
+  const fresh = () => ({ access: 'AT', refresh: 'RT1', exp: Date.now() + 3600e3, carId: 'CAR9', cars: [{ carId: 'CAR9' }] });
+  st['hd:userAAAAAAAA'] = JSON.stringify({ ...fresh(), hist: { '2026-12-10': 69000 } });
+  st['hd:userBBBBBBBB'] = JSON.stringify(fresh());
+  st['hd:userCCCCCCCC'] = JSON.stringify({ ...fresh(), carId: null }); // 차를 아직 안 고른 사람은 건너뜀
+  st['hd:userDDDDDDDD'] = JSON.stringify({ ...fresh(), carId: 'CARX' }); // 현대 서버 오류
+  st['subs'] = '{}';
+  let n = 0; let km = 69340;
+  globalThis.fetch = async (u) => { u = String(u); const D = 'https://dev.kr-ccapi.hyundai.com';
+    if (u === D + '/api/v1/car/status/CAR9/odometer') { n++; return new Response(JSON.stringify({ odometers: [{ date: '20261216', value: km, unit: 1, timestamp: '20261216183000' }] })); }
+    if (u === D + '/api/v1/car/status/CARX/odometer') { n++; return new Response(JSON.stringify({ errCode: '5041' }), { status: 504 }); }
+    return new Response('{}', { status: 404 }); };
+  const KST = (hm) => new Date(`2026-12-16T${hm}:00+09:00`);
+  assert.deepEqual(await hdDaily(env3, KST('23:49')), []); assert.equal(n, 0); // 23:50 전에는 안 함
+  let d = await hdDaily(env3, KST('23:50'));
+  assert.deepEqual(d.sort(), ['hd:userAAAAAAAA', 'hd:userBBBBBBBB']); assert.equal(n, 3);
+  const A = JSON.parse(st['hd:userAAAAAAAA']);
+  assert.deepEqual(A.hist, { '2026-12-10': 69000, '2026-12-16': 69340 }); assert.equal(A.daily, '2026-12-16');
+  assert.equal(JSON.parse(st['hd:userDDDDDDDD']).dailyErr.code, '5041');
+  d = await hdDaily(env3, KST('23:51')); // 받은 사람은 다시 안 부르고, 오류 난 사람만 다시 시도
+  assert.deepEqual(d, []); assert.equal(n, 4);
+  assert.deepEqual(await hdDaily({ ...env3, HD_CLIENT_ID: '' }, KST('23:55')), []); // 블루링크 설정 없으면 아무것도 안 함
+  // 앱이 이틀 뒤에 열어도 보관한 날짜가 모두 와요
+  km = 69410;
+  const post3 = (p, b) => worker.fetch(new Request(W + p, { method: 'POST', body: JSON.stringify(b) }), env3).then((r) => r.json().then((j) => ({ s: r.status, j })));
+  let o = await post3('/hd/odometer', { id: 'userAAAAAAAA', force: true });
+  assert.deepEqual(o.j.odometers, [{ date: '2026-12-10', km: 69000 }, { date: '2026-12-16', km: 69410 }]);
+  o = await post3('/hd/odometer', { id: 'userAAAAAAAA' }); assert.equal(o.j.cached, true); assert.equal(o.j.odometers.length, 2);
+  // 예약 실행(scheduled)에서 푸시 알림과 같이 돌아가요
+  const waits = []; await worker.scheduled({ scheduledTime: KST('23:52').getTime() }, env3, { waitUntil: (p) => waits.push(p) }); await Promise.all(waits);
+  console.log('hd daily tests passed');
+}

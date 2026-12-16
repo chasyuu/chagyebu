@@ -125,6 +125,8 @@ chagyebu/
     - **추정 경로:** `contract`, 경고등 7종(`lowFuelLight`, `tirePressureLamp`, `lampWire`, `smartKeyBattery`, `washerFluid`, `breakOil`, `engineOil`), EV
   - 오류 코드: 4011·4012는 다시 로그인, 5005는 제3자 제공 미동의, 5006은 권한 없음 등이에요. 한글 안내는 앱의 `HD_ERR`에 있어요.
   - KV 저장소: 푸시 구독은 `subs`, 블루링크 토큰은 `hd:<id>`, 로그인 state는 `hdstate:<state>`(TTL 600)에 저장해요. 블루링크 응답은 30분 캐시해요.
+  - **매일 밤 수집(`hdDaily`, 2026-12-16):** 크론이 23:50~23:59(KST)에 `hd:` 키를 돌며 차마다 하루 한 번 odometer 를 받아 `rec.hist`(날짜→km, 최근 400일)에 보관해요. 오류면 23:59 까지 1분마다 다시, 다시 로그인 필요(`need-login`)면 그날은 멈춰요. `/hd/odometer` 는 보관함 전체를 돌려주고, 앱 `applyHdOdometers` 가 빈 날짜를 채워요(지난 날짜에 직접 넣은 값은 덮어쓰지 않음).
+  - 현대 규격서 기준 누적 운행 거리 API 는 **기간 인자가 없고 지금 값(시동 끈 시점 기준)만** 줘요. 그래서 날짜별 기록은 연동한 날부터만 쌓여요.
 - **설정값:**
   - GitHub Secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `HD_CLIENT_SECRET`
   - GitHub Variables: `PUSH_SERVER`, `GOOGLE_CLIENT_ID`, `VAPID_SUBJECT`, `ALLOWED_ORIGIN`, `HD_CLIENT_ID`, `HD_STAGE`, `HD_PATHS`, `CF_KV_ID`(비워 두면 자동 생성)

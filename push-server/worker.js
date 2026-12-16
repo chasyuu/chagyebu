@@ -2,6 +2,7 @@
 // - 앱이 구독 정보와 알림 시간을 등록하면, 1분마다 도는 크론이 시간에 맞춰 웹 푸시를 보냅니다.
 // - 그날 주행거리를 이미 입력했으면(done) 남은 알림은 보내지 않습니다.
 // - 내용 없는 푸시(VAPID 인증만)를 보내고, 알림 문구는 앱의 서비스 워커가 표시합니다.
+// - 블루링크를 연결한 차는 매일 밤 23:50(한국 시간)에 누적 km 를 받아 날짜별로 보관합니다(hdDaily).
 //
 // 필요한 설정 (wrangler.toml / secret)
 //   SUBS               KV 네임스페이스 바인딩
@@ -214,6 +215,51 @@ export function hdParseOdometers(j) {
     }))
     .sort((a, b) => a.date.localeCompare(b.date));
 }
+// 날짜별 주행거리 보관함: 앱을 안 연 날도 서버가 받아 둔 값을 앱이 다음에 열 때 채워요.
+export const HD_HIST_DAYS = 400;
+export function hdMergeHist(rec, rows) {
+  const h = rec.hist || {};
+  for (const r of rows || []) if (r && /^\d{4}-\d{2}-\d{2}$/.test(r.date) && r.km > 0) h[r.date] = r.km;
+  const ks = Object.keys(h).sort();
+  for (const k of ks.slice(0, Math.max(0, ks.length - HD_HIST_DAYS))) delete h[k];
+  rec.hist = h;
+  return rec;
+}
+export const hdHistRows = (rec) => Object.keys(rec.hist || {}).sort().map((date) => ({ date, km: rec.hist[date] }));
+
+// 매일 밤 23:50~23:59(한국 시간)에 연결된 차마다 한 번씩 누적 km 를 받아 보관해요.
+export const HD_DAILY_AT = 23 * 60 + 50;
+export async function hdDaily(env, date = new Date()) {
+  if (!env.HD_CLIENT_ID || !env.HD_CLIENT_SECRET || !env.SUBS || !env.SUBS.list) return [];
+  const now = localNow('Asia/Seoul', date);
+  if (now.min < HD_DAILY_AT) return [];
+  const done = [];
+  let cursor;
+  do {
+    const l = await env.SUBS.list({ prefix: 'hd:', cursor });
+    for (const k of l.keys || []) {
+      const rec = await env.SUBS.get(k.name, 'json');
+      if (!rec || !rec.carId || rec.daily === now.day || (rec.dailyErr && rec.dailyErr.day === now.day && rec.dailyErr.stop)) continue;
+      try {
+        const rows = hdParseOdometers(await hdGet(env, rec, hdPath(env, 'odometer', rec.carId)));
+        hdMergeHist(rec, rows);
+        rec.cache = { at: Date.now(), rows };
+        if (rows.length) rec.last = rows[rows.length - 1];
+        rec.daily = now.day;
+        delete rec.dailyErr;
+        done.push(k.name);
+      } catch (e) {
+        // 다시 로그인이 필요하면 그날은 그만, 그 밖의 오류는 23:59 까지 1분마다 다시 시도
+        rec.dailyErr = { day: now.day, code: e.code || String(e.message || e).slice(0, 40), stop: String(e.message || e).startsWith('need-login') };
+      }
+      delete rec.dirty;
+      await env.SUBS.put(k.name, JSON.stringify(rec));
+    }
+    cursor = l.list_complete ? null : l.cursor;
+  } while (cursor);
+  return done;
+}
+
 function okReturn(env, ret) {
   try {
     const u = new URL(ret);
@@ -288,14 +334,15 @@ export async function hdHandle(req, env, pathname, json) {
   if (pathname === '/hd/odometer') {
     if (!rec.carId) return json({ error: 'no-car', cars: rec.cars || [] }, 409);
     // 30분 이내에 가져온 값이 있으면 그대로 (현대 서버 호출 줄이기)
-    if (!body.force && rec.cache && Date.now() - rec.cache.at < 30 * 60000) return json({ odometers: rec.cache.rows, fetchedAt: new Date(rec.cache.at).toISOString(), cached: true });
+    if (!body.force && rec.cache && Date.now() - rec.cache.at < 30 * 60000) return json({ odometers: rec.hist ? hdHistRows(rec) : rec.cache.rows, fetchedAt: new Date(rec.cache.at).toISOString(), cached: true });
     try {
       const j = await hdGet(env, rec, hdPath(env, 'odometer', rec.carId));
       const rows = hdParseOdometers(j);
       rec.cache = { at: Date.now(), rows };
+      hdMergeHist(rec, rows);
       if (rows.length) rec.last = rows[rows.length - 1];
       rec.dirty = true; await persist();
-      return json({ odometers: rows, fetchedAt: new Date().toISOString() });
+      return json({ odometers: hdHistRows(rec), fetchedAt: new Date().toISOString() });
     } catch (e) {
       await persist();
       const m = String(e.message || e);
@@ -398,6 +445,7 @@ export default {
   },
 
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(runCron(env, new Date(event.scheduledTime || Date.now())));
+    const at = new Date(event.scheduledTime || Date.now());
+    ctx.waitUntil(Promise.allSettled([runCron(env, at), hdDaily(env, at)]));
   },
 };

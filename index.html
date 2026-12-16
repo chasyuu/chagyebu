@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>마이 차계부</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&family=Saira+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
@@ -108,7 +108,7 @@ input,select,textarea{font:inherit;color:var(--text)}
 .item .acts{display:flex;gap:6px;margin-top:11px}
 .item .acts .btn{flex:1}
 .rem{font-size:12.5px;font-weight:700;margin-top:7px}
-.list .rec{display:flex;gap:12px;align-items:center;padding:12px 2px;border-bottom:1px solid rgba(34,55,92,.6);cursor:pointer}
+.list .rec{display:flex;gap:12px;align-items:center;padding:12px 2px;border-bottom:1px solid var(--line);cursor:pointer}
 .list .rec:last-child{border-bottom:0}
 .badge{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:12px;font-weight:800;flex:none}
 .rec .t{flex:1;min-width:0}
@@ -184,7 +184,7 @@ input,select,textarea{font:inherit;color:var(--text)}
 .lamp{font-size:12px;padding:4px 9px;border-radius:10px;border:1px solid var(--line)}
 .lamp.ok{color:var(--ok);background:rgba(52,195,143,.08)}.lamp.on{color:var(--bad);background:rgba(255,93,93,.12);border-color:rgba(255,93,93,.4);font-weight:700}.lamp.unk{color:var(--dim)}
 .blb{display:inline-block;font-size:11.5px;font-weight:700;color:#04121c;background:var(--accent);border-radius:8px;padding:1px 7px;vertical-align:2px}
-.loglist .row{padding:9px 0;border-bottom:1px solid rgba(34,55,92,.6);font-size:14px}
+.loglist .row{padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
 .loglist .row:last-child{border-bottom:0}
 .sumline{display:flex;justify-content:space-between;margin-top:14px;padding:12px 14px;background:var(--card);border-radius:12px;font-size:14px;color:var(--sub)}
 .sumline b{color:var(--text);font-size:17px}
@@ -212,7 +212,7 @@ input,select,textarea{font:inherit;color:var(--text)}
 .note.bk{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .note.info{background:rgba(63,184,230,.08);border-color:rgba(63,184,230,.28);color:#a9dcf2}
 textarea.io{width:100%;min-height:110px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:12px;font-family:ui-monospace,monospace;color:var(--sub);outline:none}
-.vcard{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 2px;border-bottom:1px solid rgba(34,55,92,.6)}
+.vcard{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 2px;border-bottom:1px solid var(--line)}
 .vcard:last-child{border-bottom:0}
 .vcard .on{color:var(--accent);font-size:11px;font-weight:700;margin-left:6px}
 .loading{display:grid;place-items:center;min-height:60vh;color:var(--sub);gap:12px}
@@ -426,6 +426,116 @@ body{font-size:15px;letter-spacing:-.1px}
 .grp-in{padding-left:14px;border-left:2px solid var(--line);margin:4px 0 6px}
 .grp-in .rec{padding:9px 2px}
 .tl-m .list>.rec:last-child,.tl-m .list>.grp:last-child>summary{border-bottom:0}
+
+/* ===== v3 화면 다듬기 (2026-12-16) — 기능은 그대로, 보이는 것만 =====
+   1) 글자 위계 하나로  2) 여백 18px 로 통일  3) 버튼 무게 줄이기  4) 옛 v1 색 걷어내기  5) 아이폰 안전 영역 */
+:root{--dim:#7A889F;--line:#22304A;--r:16px;--gap:18px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* 글자 위계: 화면 제목 22 · 묶음 제목 15 · 본문 15 · 보조 12.5 */
+.top{padding-left:var(--gap);padding-right:var(--gap)}
+.brand{font-size:22px;font-weight:800;letter-spacing:-.6px}
+.sec{margin:26px var(--gap) 0}
+.sec>h3,.blk>h3{font-size:15px;font-weight:700;color:var(--text);letter-spacing:-.2px;margin-bottom:10px;align-items:baseline}
+.sec>h3 a,.blk>h3 a,.sec>h3 .link{font-size:13px;font-weight:500;color:var(--accent)}
+.sec>h3>span{font-size:12px!important;color:var(--dim)!important;font-weight:500!important}
+.blk{margin:26px var(--gap) 0}
+.hint{color:var(--dim);line-height:1.5}
+.vsw{background:var(--card);border:0;padding:8px 12px;font-weight:600;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 카드 · 목록 */
+.card,.item,.alerts,.spend,.blk .list,.tl-m .list,.vs,.allok,.empty-l{border-radius:var(--r)}
+.card{padding:16px}
+.list .rec,.loglist .row,.vcard{border-bottom-color:var(--line)}
+.badge{width:38px;height:38px;border-radius:12px}
+.badge svg{width:19px;height:19px}
+.rec .t b{font-weight:600;font-size:15px}
+.rec .t span{font-size:12.5px;line-height:1.45}
+.rec .amt::after{content:'원';font-family:'Noto Sans KR',sans-serif;font-size:12px;font-weight:500;color:var(--sub);margin-left:1px}
+/* 버튼: 꽉 찬 파랑은 화면마다 한두 개만 */
+.btn{min-height:44px;border-radius:12px}
+.btn.sm{min-height:36px;padding:7px 12px;font-size:13px}
+.btn.ghost{background:var(--card2);border:0;color:var(--text)}
+.btn.danger{border:0}
+.x{width:36px;height:36px;border-radius:12px;background:var(--card2)}
+.al-b{min-height:36px}
+.al-x{min-width:36px;min-height:36px;display:grid;place-items:center;border-radius:10px}
+/* 소모품 카드: 버튼 셋을 한 줄 낮은 톤으로, 진행 막대는 얇게 */
+.item{padding:16px;margin-bottom:10px}
+.item .nm{font-size:16px;font-weight:700;letter-spacing:-.2px}
+.item .cy{color:var(--dim);font-size:12.5px}
+.item .acts{gap:6px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.item .acts .btn{min-height:36px;background:transparent;color:var(--sub);font-weight:600}
+.item .acts .btn.primary{background:rgba(79,179,232,.14);color:var(--accent)}
+.bar{height:6px;background:var(--card2);border-radius:4px;margin-top:12px}
+.bar i{border-radius:4px}
+.rem{font-size:13px;margin-top:8px}
+.item .meta{font-size:12.5px;line-height:1.55;margin-top:10px}
+.chip{font-size:11.5px;padding:4px 9px;border-radius:8px}
+/* 기록 탭: 필터 줄 끝을 흐리게(옆으로 밀 수 있다는 표시), 검색칸 테두리 걷기 */
+.chips{gap:6px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);scrollbar-width:none;padding-right:24px}
+.chips::-webkit-scrollbar{display:none}
+.fchip{border:0;background:var(--card);color:var(--sub);padding:8px 14px;min-height:36px;font-weight:500}
+.fchip.on{background:var(--text);color:var(--bg);font-weight:700}
+.vchips .fchip.on{background:var(--card2);color:var(--text);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.search{border:0;border-radius:12px;padding:12px 14px 12px 40px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%237A889F' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 14px 50%;font-size:15px}
+.search:focus{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.tl-h b{font-size:16px}
+.tl-sum{font-size:17px}
+/* 지출 통계 */
+.mini2 .card .l{font-size:12.5px}
+.mini2 .card .v{font-family:var(--num);font-weight:600;font-size:22px;font-variant-numeric:tabular-nums;letter-spacing:0}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:16px 10px}
+.kpis span{display:block;font-size:12.5px;color:var(--sub)}
+.kpis b{display:block;font-family:var(--num);font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:2px}
+.hbar{margin:12px 0}
+.hbar .row{font-size:14px}
+.hbar .row b{font-family:var(--num);font-weight:600;font-size:15px;font-variant-numeric:tabular-nums}
+.hbar .bar{margin-top:7px}
+.split{height:8px;background:var(--card2)}
+.legend{gap:6px 12px;font-size:12px}
+.yearsw button{border:0;width:36px;height:36px}
+/* 내 차량 */
+.vcard{padding:14px 2px}
+.vthumb{width:68px;height:42px;border-radius:10px}
+textarea.io{min-height:76px;max-height:120px;border:0;font-size:11.5px;color:var(--dim)}
+.switch{background:var(--card2)}
+.note{border-radius:14px}
+.tlist span{border:0;background:var(--card2)}
+.dinput input{border:0;background:var(--card2)}
+/* 기록 시트: 손잡이 · 제목 · 금액칸을 가운데로 */
+.sheet{padding-top:10px}
+.sheet::before{content:'';display:block;width:36px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 12px}
+.sh-h b{font-size:19px;letter-spacing:-.3px}
+.q-amt{border-bottom-width:2px;margin:10px 0 18px}
+.q-amt input{max-width:220px;font-size:44px}
+.kinds button{min-height:64px}
+.form input,.form select,.form textarea{border:0;background:var(--card)}
+.form input:focus,.form select:focus,.form textarea:focus{box-shadow:inset 0 0 0 1.5px var(--accent)}
+/* 아래 메뉴 · + 단추: 아이폰 홈 표시줄 피하기, 지금 탭은 아이콘 뒤 알약 */
+.app{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+.tabbar{padding:6px 4px calc(8px + env(safe-area-inset-bottom));background:rgba(15,23,36,.97)}
+.tabbar button{gap:4px;font-size:11px;color:var(--dim)}
+.tabbar button svg{width:22px;height:22px;box-sizing:content-box;padding:4px 16px;border-radius:14px;transition:background .15s}
+.tabbar button.on svg{background:rgba(79,179,232,.16)}
+.tabbar button.on{color:var(--text);font-weight:600}
+.fab{width:56px;height:56px;bottom:calc(88px + env(safe-area-inset-bottom));font-size:30px;font-weight:400}
+.toast{bottom:calc(104px + env(safe-area-inset-bottom));border-radius:14px;padding:11px 18px}
+.q-save{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+@media (max-width:360px){
+  :root{--gap:12px}
+  .brand{font-size:19px}
+  .tabbar button svg{padding:4px 10px}
+  .item .acts .btn{padding:7px 6px;font-size:12.5px}
+}
+@media (min-width:600px){
+  .app{padding-bottom:32px}
+  .tabbar{padding:0}
+  .tabbar button svg{padding:6px 14px}
+  .fab{bottom:28px}
+  .toast{bottom:36px}
+  .sheet::before{display:none}
+  .sheet{padding-top:16px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -896,7 +1006,7 @@ function recRow(r,showV,short){
   const kk=kindOf(r),k=KIND[kk],rv=vById(r.vehicleId)||V();
   const fe=r.kind==='fuel'?(fuelEff(rv)[r.id]):null,u=unitOf(rv);
   const sub=[showV?rv&&rv.name:'',short?dot(r.date).slice(5):dot(r.date),r.km&&!SMALL_KINDS.includes(kk)?fmt(r.km)+'km':'',r.kind==='fuel'&&r.liters?`${r.liters}${u}`:'',fe?`연비 ${fe.toFixed(1)}`:'',r.shop].filter(Boolean).join(' · ');
-  return `<div class="rec" data-a="recdetail" data-id="${esc(r.id)}">${showV?`<i class="vdot" style="background:${vHex(r.vehicleId)}"></i>`:''}<div class="badge" style="background:${k.hex}22;color:${k.hex}">${k.short}</div>
+  return `<div class="rec" data-a="recdetail" data-id="${esc(r.id)}">${showV?`<i class="vdot" style="background:${vHex(r.vehicleId)}"></i>`:''}<div class="badge" style="background:${k.hex}22;color:${k.hex}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${KIND_ICON[kk]}</svg></div>
   <div class="t"><b>${esc(r.title||k.full)}${r.spec?` <span style="color:var(--dim);font-size:12px">${esc(r.spec)}</span>`:''}</b><span>${esc(sub)}</span></div><div class="amt">${fmt(total(r))}</div></div>`;
 }
 function viewParts(){
@@ -953,7 +1063,7 @@ function renderHistList(){
       if(list.length<3&&histKind!==kk)return list.map(r=>({d:r.date,h:recRow(r,all,1)}));
       if(histKind===kk)return list.map(r=>({d:r.date,h:recRow(r,all,1)}));
       const sum=list.reduce((a,r)=>a+total(r),0),d=list[0].date;
-      return [{d,h:`<details class="grp"><summary class="rec">${all?`<i class="vdot" style="background:${vHex(vid)}"></i>`:''}<div class="badge" style="background:${K.hex}22;color:${K.hex}">${K.short}</div><div class="t"><b>${K.label} ${list.length}건</b><span>${[all?(vById(vid)||{}).name:'',dot(list[list.length-1].date).slice(5)+' ~ '+dot(d).slice(5)].filter(Boolean).join(' · ')}</span></div><div class="amt">${fmt(sum)}</div></summary><div class="grp-in">${list.map(r=>recRow(r,false,1)).join('')}</div></details>`}];
+      return [{d,h:`<details class="grp"><summary class="rec">${all?`<i class="vdot" style="background:${vHex(vid)}"></i>`:''}<div class="badge" style="background:${K.hex}22;color:${K.hex}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${KIND_ICON[kk]}</svg></div><div class="t"><b>${K.label} ${list.length}건</b><span>${[all?(vById(vid)||{}).name:'',dot(list[list.length-1].date).slice(5)+' ~ '+dot(d).slice(5)].filter(Boolean).join(' · ')}</span></div><div class="amt">${fmt(sum)}</div></summary><div class="grp-in">${list.map(r=>recRow(r,false,1)).join('')}</div></details>`}];
     }).flat();
     const rows=[...big.map(r=>({d:r.date,h:recRow(r,all,1)})),...smallRows].sort((a,b)=>String(b.d).localeCompare(String(a.d))).map(x=>x.h).join('');
     return `<div class="tl-m"><div class="tl-h"><b>${y===cy?'':y+'년 '}${m}월</b><span class="tl-sum">${fmt(g.reduce((a,r)=>a+total(r),0))}원</span></div>
@@ -966,12 +1076,12 @@ function chartSVG(months,sel){
   const W=340,H=180,pl=36,pr=4,pt=10,pb=24,ch=H-pt-pb;
   const msum=m=>KEYS.reduce((a,k)=>a+(m[k]||0),0);const max=niceMax(Math.max(0,...months.map(msum)));
   const bw=(W-pl-pr)/12;let s='';
-  [0,.5,1].forEach(f=>{const y=pt+ch*(1-f);s+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="#22375c" stroke-width="1" ${f?'stroke-dasharray="2 4"':''}/><text x="${pl-6}" y="${y+4}" text-anchor="end" font-size="10" fill="#5f7396">${f?shortWon(max*f):'0'}</text>`});
+  [0,.5,1].forEach(f=>{const y=pt+ch*(1-f);s+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="#22304A" stroke-width="1" ${f?'stroke-dasharray="2 4"':''}/><text x="${pl-6}" y="${y+4}" text-anchor="end" font-size="10" fill="#7A889F">${f?shortWon(max*f):'0'}</text>`});
   months.forEach((m,i)=>{
     const x=pl+i*bw+bw*.22,w=bw*.56;let y=pt+ch;
     const on=sel===i;
     KEYS.forEach(k=>{if(m[k]>0){const h=Math.max(1.5,ch*m[k]/max);y-=h;s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${KIND[k].hex}" opacity="${sel===null||on?1:.35}"/>`;y-=1}});
-    s+=`<text x="${x+w/2}" y="${H-8}" text-anchor="middle" font-size="10.5" fill="${on?'#eef3fb':'#5f7396'}" font-weight="${on?700:400}">${i+1}</text>`;
+    s+=`<text x="${x+w/2}" y="${H-8}" text-anchor="middle" font-size="10.5" fill="${on?'#EEF2F7':'#7A889F'}" font-weight="${on?700:400}">${i+1}</text>`;
     s+=`<rect x="${pl+i*bw}" y="0" width="${bw}" height="${H}" fill="transparent" data-a="smonth" data-m="${i}" style="cursor:pointer"/>`;
   });
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="월별 지출 막대 차트">${s}</svg>`;
@@ -987,8 +1097,8 @@ function monthDriven(v,y){
 }
 function simpleBars(vals,hex,unit){
   const W=340,H=130,pl=36,pt=8,pb=22,ch=H-pt-pb,max=niceMax(Math.max(0,...vals)),bw=(W-pl-4)/12;let s='';
-  [0,1].forEach(f=>{const y=pt+ch*(1-f);s+=`<line x1="${pl}" x2="${W-4}" y1="${y}" y2="${y}" stroke="#22375c" ${f?'stroke-dasharray="2 4"':''}/><text x="${pl-6}" y="${y+4}" text-anchor="end" font-size="10" fill="#5f7396">${f?(max>=10000?(max/10000)+'만':fmt(max)):'0'}</text>`});
-  vals.forEach((v,i)=>{const x=pl+i*bw+bw*.22,w=bw*.56,h=v?Math.max(1.5,ch*v/max):0;if(h)s+=`<rect x="${x}" y="${pt+ch-h}" width="${w}" height="${h}" rx="2" fill="${hex}"><title>${i+1}월 ${fmt(v)}${unit}</title></rect>`;s+=`<text x="${x+w/2}" y="${H-7}" text-anchor="middle" font-size="10.5" fill="#5f7396">${i+1}</text>`});
+  [0,1].forEach(f=>{const y=pt+ch*(1-f);s+=`<line x1="${pl}" x2="${W-4}" y1="${y}" y2="${y}" stroke="#22304A" ${f?'stroke-dasharray="2 4"':''}/><text x="${pl-6}" y="${y+4}" text-anchor="end" font-size="10" fill="#7A889F">${f?(max>=10000?(max/10000)+'만':fmt(max)):'0'}</text>`});
+  vals.forEach((v,i)=>{const x=pl+i*bw+bw*.22,w=bw*.56,h=v?Math.max(1.5,ch*v/max):0;if(h)s+=`<rect x="${x}" y="${pt+ch-h}" width="${w}" height="${h}" rx="2" fill="${hex}"><title>${i+1}월 ${fmt(v)}${unit}</title></rect>`;s+=`<text x="${x+w/2}" y="${H-7}" text-anchor="middle" font-size="10.5" fill="#7A889F">${i+1}</text>`});
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="월별 주행거리">${s}</svg>`;
 }
 function driveSection(v,y,yr,sum){
@@ -998,13 +1108,13 @@ function driveSection(v,y,yr,sum){
   let effAvg=null;if(effRecs.length){const f=vRecs(v).filter(r=>r.kind==='fuel'&&r.km>0).sort((a,b)=>a.km-b.km);let kmS=0,lS=0;effRecs.forEach(r=>{const i=f.indexOf(r);let j=i-1,l=Number(r.liters)||0;while(j>=0&&!f[j].full){l+=Number(f[j].liters)||0;j--}if(j>=0){kmS+=r.km-f[j].km;lS+=l}});if(lS)effAvg=kmS/lS}
   const wash=yr.filter(r=>r.kind==='wash'),u=unitOf(v);
   return `<div class="sec"><h3>주행 · 유류비</h3><div class="card">
-   <div class="mini2" style="gap:14px 8px"><div><div class="hint" style="margin:0">${y}년 주행거리</div><div style="font-size:18px;font-weight:800">${fmt(driven)}km</div></div>
-   <div><div class="hint" style="margin:0">km당 유지비</div><div style="font-size:18px;font-weight:800">${driven?won(sum/driven):'–'}</div></div>
-   <div><div class="hint" style="margin:0">유류비 (${fuel.length}회)</div><div style="font-size:18px;font-weight:800">${won(fuelSum)}</div></div>
-   <div><div class="hint" style="margin:0">평균 연비</div><div style="font-size:18px;font-weight:800">${effAvg?effAvg.toFixed(1)+'km/'+u:'–'}</div></div>
-   <div><div class="hint" style="margin:0">평균 단가</div><div style="font-size:18px;font-weight:800">${lit?won(fuel.filter(r=>r.liters).reduce((a,r)=>a+total(r),0)/lit)+'/'+u:'–'}</div></div>
-   <div><div class="hint" style="margin:0">세차 (${wash.length}회)</div><div style="font-size:18px;font-weight:800">${won(wash.reduce((a,r)=>a+total(r),0))}</div></div></div>
-   <div class="hint" style="margin:16px 0 4px">월별 주행거리</div>${simpleBars(md,'#3fb8e6','km')}
+   <div class="kpis"><div><span>${y}년 주행거리</span><b>${fmt(driven)}km</b></div>
+   <div><span>km당 유지비</span><b>${driven?won(sum/driven):'–'}</b></div>
+   <div><span>유류비 (${fuel.length}회)</span><b>${won(fuelSum)}</b></div>
+   <div><span>평균 연비</span><b>${effAvg?effAvg.toFixed(1)+'km/'+u:'–'}</b></div>
+   <div><span>평균 단가</span><b>${lit?won(fuel.filter(r=>r.liters).reduce((a,r)=>a+total(r),0)/lit)+'/'+u:'–'}</b></div>
+   <div><span>세차 (${wash.length}회)</span><b>${won(wash.reduce((a,r)=>a+total(r),0))}</b></div></div>
+   <div class="hint" style="margin:16px 0 4px">월별 주행거리</div>${simpleBars(md,'#4FB3E8','km')}
    ${effAvg?'':`<div class="hint">연비는 '가득 주유'를 두 번 이상 기록하면 계산돼요.</div>`}</div></div>`;
 }
 function viewStats(){
@@ -1046,12 +1156,12 @@ function viewStats(){
   <div class="sec"><h3>유형별 지출</h3><div class="card">
    ${KEYS.map(k=>`<div class="hbar"><div class="row"><div>${KIND[k].label}</div><div><b>${won(byKind[k])}</b> <span>${sum?Math.round(byKind[k]/sum*100):0}%</span></div></div><div class="bar"><i style="width:${sum?byKind[k]/sum*100:0}%;background:${KIND[k].hex}"></i></div></div>`).join('')}
    <div class="row" style="margin-top:16px;font-size:13px;color:var(--sub)"><span>부품가 ${won(partSum)}</span><span>공임 ${won(laborSum)}</span></div>
-   <div class="split"><i style="width:${(partSum+laborSum)?partSum/(partSum+laborSum)*100:0}%;background:#3fb8e6"></i><i style="flex:1;background:#2c4a73"></i></div></div></div>
+   <div class="split"><i style="width:${(partSum+laborSum)?partSum/(partSum+laborSum)*100:0}%;background:var(--accent)"></i><i style="flex:1;background:var(--card2)"></i></div></div></div>
   </div><div class="col">
   ${statScope==='active'?driveSection(v,statYear,yr,sum).replace('<div class="sec">','<div class="sec first">'):''}
   ${statScope==='all'&&S.vehicles.length>1?(()=>{const per=S.vehicles.map(x=>[x,yr.filter(r=>r.vehicleId===x.id).reduce((a,r)=>a+total(r),0)]);const mx=Math.max(1,...per.map(p=>p[1]));return `<div class="sec first"><h3>차량별 지출</h3><div class="card">${per.map(([x,a])=>`<div class="hbar"><div class="row"><div><i class="vdot" style="background:${vHex(x.id)}"></i>${esc(x.name)}</div><div><b>${won(a)}</b> <span>${sum?Math.round(a/sum*100):0}%</span></div></div><div class="bar"><i style="width:${a/mx*100}%;background:${vHex(x.id)}"></i></div></div>`).join('')}</div></div>`})():''}
-  <div class="sec"><h3>지출이 큰 항목</h3><div class="card">${topList.length?topList.map(([t,a],i)=>`<div class="row" style="padding:8px 0;${i?'border-top:1px solid rgba(34,55,92,.6)':''}"><span>${i+1}. ${esc(t)}</span><b>${won(a)}</b></div>`).join(''):'<div class="empty" style="padding:14px">기록이 없어요</div>'}</div></div>
-  <div class="sec"><h3>연도별 지출</h3><div class="card">${yearly.map(([y,a])=>`<div class="hbar"><div class="row"><div>${y}년</div><b>${won(a)}</b></div><div class="bar"><i style="width:${a/ymax*100}%;background:${y===statYear?'var(--accent)':'#2c4a73'}"></i></div></div>`).join('')}</div></div>
+  <div class="sec"><h3>지출이 큰 항목</h3><div class="card">${topList.length?topList.map(([t,a],i)=>`<div class="row" style="padding:8px 0;${i?'border-top:1px solid var(--line)':''}"><span>${i+1}. ${esc(t)}</span><b>${won(a)}</b></div>`).join(''):'<div class="empty" style="padding:14px">기록이 없어요</div>'}</div></div>
+  <div class="sec"><h3>연도별 지출</h3><div class="card">${yearly.map(([y,a])=>`<div class="hbar"><div class="row"><div>${y}년</div><b>${won(a)}</b></div><div class="bar"><i style="width:${a/ymax*100}%;background:${y===statYear?'var(--accent)':'#34466A'}"></i></div></div>`).join('')}</div></div>
   </div></div>`;
 }
 
@@ -1525,7 +1635,7 @@ async function hdRefreshStatus(){
 function applyHdOdometers(rows){
   const v=S.vehicles.find(x=>x.id===lsGet(HD_VEH,''))||V();if(!v)return 0;
   v.log=v.log||{};v.logSrc=v.logSrc||{};let n=0;
-  rows.forEach(r=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(r.date||'')||!(r.km>0))return;if(v.log[r.date]!==r.km||v.logSrc[r.date]!=='bl'){v.log[r.date]=r.km;v.logSrc[r.date]='bl';n++}});
+  rows.forEach(r=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(r.date||'')||!(r.km>0))return;if(r.date<today()&&v.log[r.date]!=null&&v.logSrc[r.date]!=='bl')return;/* 지난 날짜에 직접 넣은 값은 그대로 */if(v.log[r.date]!==r.km||v.logSrc[r.date]!=='bl'){v.log[r.date]=r.km;v.logSrc[r.date]='bl';n++}});
   if(n){syncOdo(v);saveGarage();render();if(v.log[today()]!=null)pushDone(today())}
   return n;
 }
@@ -1564,7 +1674,7 @@ async function hdCheck(){
   openSheet(`<div class="sh-h"><b>블루링크 API 점검</b><button class="x" data-a="close">✕</button></div><div class="hint">현대 디벨로퍼스의 각 데이터 API가 응답하는지 확인하는 중…</div>`);
   try{
     const j=await hdApi('/hd/check',{});
-    const rows=j.results.map(r=>`<div class="row" style="padding:9px 0;border-bottom:1px solid rgba(34,55,92,.6);align-items:flex-start"><div style="min-width:0"><b style="font-size:14px">${r.ok?'✅':'⚠️'} ${esc(({carlist:'차량 리스트',contract:'가입일·무료 종료일',odometer:'누적 운행 거리',dte:'주행 가능 거리',evBattery:'EV 배터리',evCharging:'EV 충전 상태'})[r.key]||((HD_WARN_LABEL[r.key]||r.key)+' 경고등'))}</b><div class="hint" style="margin:2px 0 0;word-break:break-all">${esc(r.path)}</div></div><div style="font-size:12.5px;text-align:right;color:${r.ok?'var(--ok)':'var(--warn)'};max-width:45%">${r.ok?'정상':esc(hdErrText(r.code||r.status))}</div></div>`).join('');
+    const rows=j.results.map(r=>`<div class="row" style="padding:9px 0;border-bottom:1px solid var(--line);align-items:flex-start"><div style="min-width:0"><b style="font-size:14px">${r.ok?'✅':'⚠️'} ${esc(({carlist:'차량 리스트',contract:'가입일·무료 종료일',odometer:'누적 운행 거리',dte:'주행 가능 거리',evBattery:'EV 배터리',evCharging:'EV 충전 상태'})[r.key]||((HD_WARN_LABEL[r.key]||r.key)+' 경고등'))}</b><div class="hint" style="margin:2px 0 0;word-break:break-all">${esc(r.path)}</div></div><div style="font-size:12.5px;text-align:right;color:${r.ok?'var(--ok)':'var(--warn)'};max-width:45%">${r.ok?'정상':esc(hdErrText(r.code||r.status))}</div></div>`).join('');
     openSheet(`<div class="sh-h"><b>블루링크 API 점검</b><button class="x" data-a="close">✕</button></div>
       <div class="hint" style="margin:0 0 8px">${j.stage==='prd'?'상용(prd)':'개발(dev)'} 환경 · ⚠️ 항목은 오른쪽 사유를 확인하세요</div>${rows}
       <div class="hint" style="margin-top:12px">· [5006] 권한 없음 → 디벨로퍼스 콘솔에서 그 API 사용을 신청하세요.<br>· [404] 경로가 다름 → API 규격서의 경로를 GitHub Variable <b>HD_PATHS</b>에 넣고 서버 배포를 다시 실행하세요(가이드 참고).<br>· [5005] 제3자 제공 미동의 → 동의 절차가 필요해요. 이 결과 화면을 캡처해서 알려 주세요.</div>`);
