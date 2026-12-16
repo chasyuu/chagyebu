@@ -398,6 +398,34 @@ body{font-size:15px;letter-spacing:-.1px}
   .home .blk{margin:16px 16px 0 10px}
   .q-save{margin:12px -18px -26px}
 }
+
+.vdot{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none;margin-right:6px;vertical-align:1px}
+.rec>.vdot{margin-right:-4px}
+.qf .kinds{grid-template-columns:repeat(4,1fr)}
+.qf .g-toll,.qf .g-tax,.qf .g-ins{display:none}
+.qf.k-toll .g-toll,.qf.k-tax .g-tax,.qf.k-ins .g-ins{display:block}
+.qf.k-tax .q-when label:nth-child(2),.qf.k-ins .q-when label:nth-child(2),.qf.k-toll .q-when label:nth-child(2){visibility:hidden}
+.vpick{margin-bottom:10px}.vpick .ch{display:flex;align-items:center}.vpick .ch.on .vdot{background:#08131F!important}
+.vchips{margin-bottom:8px}.vchips .fchip{display:flex;align-items:center}
+.vsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.vs{background:var(--card);border-radius:14px;padding:12px 14px;text-align:left;display:flex;flex-direction:column;gap:2px}
+.vs span{font-size:12.5px;color:var(--sub);display:flex;align-items:center}
+.vs b{font-family:var(--num);font-size:21px;font-weight:600;font-variant-numeric:tabular-nums}
+.vs b i{font-family:'Noto Sans KR',sans-serif;font-style:normal;font-size:12px;color:var(--sub);margin-left:2px;font-weight:500}
+.vs em{display:block;height:3px;background:var(--card2);border-radius:2px;margin-top:6px}.vs em u{display:block;height:100%;border-radius:2px}
+.vsum-l{font-size:12px;color:var(--dim);margin:6px 2px 0}
+.tl-m{margin-top:22px}
+.tl-h{display:flex;justify-content:space-between;align-items:baseline;padding:0 2px 8px}
+.tl-h b{font-size:17px;font-weight:700}
+.tl-sum{font-family:var(--num);font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
+.tl-v{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--sub);padding:0 2px 8px;font-variant-numeric:tabular-nums}
+.tl-v span{display:flex;align-items:center}
+.tl-m .list{background:var(--card);border-radius:16px;padding:2px 14px}
+.grp summary{list-style:none}.grp summary::-webkit-details-marker{display:none}
+.grp[open] summary{border-bottom-style:dashed}
+.grp-in{padding-left:14px;border-left:2px solid var(--line);margin:4px 0 6px}
+.grp-in .rec{padding:9px 2px}
+.tl-m .list>.rec:last-child,.tl-m .list>.grp:last-child>summary{border-bottom:0}
 </style>
 </head>
 <body>
@@ -408,7 +436,7 @@ body{font-size:15px;letter-spacing:-.1px}
 <nav class="tabbar" id="tabbar">
   <button data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>홈</button>
   <button data-tab="parts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3.6 17.1a2 2 0 0 0 2.8 2.8l5.7-5.7a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.2-.6-.6-2.2z"/></svg>소모품</button>
-  <button data-tab="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>정비기록</button>
+  <button data-tab="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>기록</button>
   <button data-tab="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/></svg>지출통계</button>
   <button data-tab="garage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 16l1.5-5.2A2 2 0 0 1 8.4 9.3h7.2a2 2 0 0 1 1.9 1.5L19 16M4 16h16v3H4z"/><circle cx="7.5" cy="19" r="1.5"/><circle cx="16.5" cy="19" r="1.5"/></svg>내 차량</button>
 </nav>
@@ -434,25 +462,30 @@ const num=v=>Number(String(v??'').replace(/[^\d.]/g,''))||0;
 const total=r=>(Number(r.partCost)||0)+(Number(r.laborCost)||0);
 const SAFE_ID=/^[A-Za-z0-9_\-.~:@+]{1,120}$/;
 
-const KIND={parts:{label:'소모품',full:'소모품 교체',hex:'#3fb8e6',short:'소'},repair:{label:'정비',full:'일반 정비',hex:'#f59e42',short:'정'},fuel:{label:'유류비',full:'주유',hex:'#34c38f',short:'유'},wash:{label:'세차',full:'세차',hex:'#f472b6',short:'세'},etc:{label:'기타',full:'기타 비용',hex:'#a78bfa',short:'기'}};
-const KEYS=['parts','repair','fuel','wash','etc'];
-const kindOf=r=>KIND[r.kind]?r.kind:'etc';
+const KIND={parts:{label:'소모품',full:'소모품 교체',hex:'#4FB3E8',short:'소'},repair:{label:'정비',full:'일반 정비',hex:'#F08A4B',short:'정'},fuel:{label:'주유',full:'주유',hex:'#3CC48F',short:'유'},toll:{label:'통행료',full:'통행료',hex:'#D9B44A',short:'통'},tax:{label:'세금',full:'세금',hex:'#9B8CF0',short:'세'},ins:{label:'보험',full:'자동차보험',hex:'#E07AA8',short:'보'},wash:{label:'세차',full:'세차',hex:'#5FC9D6',short:'차'},etc:{label:'기타',full:'기타 비용',hex:'#7D8BA1',short:'기'}};
+const KEYS=['parts','repair','fuel','toll','tax','ins','wash','etc'];
+const SMALL_KINDS=['fuel','toll','wash'];
+const TAX_CATS=['자동차세 1기','자동차세 2기','자동차세 연납','취득세','기타 세금'];
+const kindOf=r=>{if(r.kind==='etc'){if(r.category==='보험')return 'ins';if(r.category==='자동차세')return 'tax';if(r.category==='주차 / 통행료'&&/통행|하이패스|고속/.test(r.title||''))return 'toll'}return KIND[r.kind]?r.kind:'etc'};
 const WASH_TYPES=['자동 세차','셀프 세차','손세차','실내 세차','디테일링 / 코팅','기타'];
 const FUEL_TYPES=['휘발유','고급휘발유','경유','LPG','전기 충전'];
 const PRESETS=[['엔진오일',10000,12],['엔진오일 필터',10000,12],['에어클리너 필터',20000,24],['에어컨 필터',15000,12],['브레이크 패드 (앞)',40000,0],['브레이크 패드 (뒤)',60000,0],['브레이크 오일',40000,24],['미션 오일 (ATF)',60000,0],['냉각수 (부동액)',60000,48],['점화플러그',80000,0],['타이어 위치교환',10000,0],['타이어',50000,60],['와이퍼 블레이드',0,12],['배터리',0,48],['디퍼런셜 / 트랜스퍼 오일',60000,0]];
 const REPAIR_CATS=['변속기 / 구동계','엔진','제동','조향 / 현가','냉각','전장','차체 / 외장','기타'];
 const REPAIR_SUGS=['디퍼런셜 커플링 교환','토크컨버터 교환','미션 클러치 팩(패드) 교환','미션 밸브바디 교환','등속조인트 교환','로어암 교환','쇼크업소버 교환','타이밍벨트 교환','워터펌프 교환','알터네이터 교환','스타트모터 교환','인젝터 교환','DPF 클리닝','휠 얼라인먼트'];
-const ETC_CATS=['보험','자동차세','주차 / 통행료','정기검사','용품','기타'];
+const ETC_CATS=['주차','정기검사','용품','과태료','기타'];
 
 // ---------- state ----------
 const S={vehicles:[],activeId:null,items:[],reminder:{on:true,times:['20:50']},reminderTs:0,deleted:{}};
 let R=[];
 let mode='loading'; // loading | db | local
 let ready=false, connNote='', dbRefs=null, loadTimer=null;
-let histKind='all', histQ='', statYear=null, statMonth=null, statScope='active';
+let histKind='all', histVeh=null, histQ='', statYear=null, statMonth=null, statScope='active';
 
 const V=()=>S.vehicles.find(v=>v.id===S.activeId)||S.vehicles[0]||null;
 const vRecs=(v=V())=>v?R.filter(r=>r.vehicleId===v.id):[];
+const VEH_HEX=['#4FB3E8','#F08A4B','#9B8CF0','#3CC48F','#E07AA8','#D9B44A'];
+const vHex=id=>{const i=S.vehicles.findIndex(v=>v.id===id);return VEH_HEX[(i<0?0:i)%VEH_HEX.length]};
+const vById=id=>S.vehicles.find(v=>v.id===id);
 const vItems=(v=V())=>v?S.items.filter(i=>i.vehicleId===v.id):[];
 const sortRec=(a,b)=>String(b.date).localeCompare(String(a.date))||(b.km||0)-(a.km||0)||(b.createdAt||0)-(a.createdAt||0);
 const curOdo=v=>{if(!v)return 0;let m=Number(v.odo)||0;Object.values(v.log||{}).forEach(k=>{if(k>m)m=k});vRecs(v).forEach(r=>{if((r.km||0)>m)m=r.km});return m};
@@ -808,6 +841,8 @@ function homeAlerts(v,its){
   hdWarnOn().forEach(k=>out.push({lv:'bad',t:`${HD_WARN_LABEL[k]} 경고등이 켜져 있어요`,s:'블루링크',btn:HD_WARN_ITEM[k]?`<button class="al-b" data-a="hdwarnrec" data-n="${HD_WARN_ITEM[k]}">기록</button>`:''}));
   its.filter(x=>x.s.state==='bad').forEach(({it,s:st})=>out.push({lv:'bad',t:`${it.name} 교체 시기가 지났어요`,s:remText(st),btn:`<button class="al-b" data-a="addrec" data-k="parts" data-item="${it.id}">교체 기록</button>`}));
   its.filter(x=>x.s.state==='warn').forEach(({it,s:st})=>out.push({lv:'warn',t:`${it.name} 곧 교체해요`,s:remText(st),btn:`<button class="al-b" data-a="addrec" data-k="parts" data-item="${it.id}">교체 기록</button>`}));
+  if(v.insRenew){const dd=Math.round((new Date(v.insRenew)-new Date(today()))/864e5);if(dd<=30)out.push({lv:dd<0?'bad':'warn',t:dd<0?'자동차보험 갱신일이 지났어요':`자동차보험 갱신 ${dd}일 전이에요`,s:[dot(v.insRenew),v.insAmt?'지난번 '+won(v.insAmt):''].filter(Boolean).join(' · '),btn:`<button class="al-b" data-a="addrec" data-k="ins">기록</button>`})}
+  {const n=new Date(),m=n.getMonth()+1,ym=today().slice(0,7);if((m===6||m===12)&&n.getDate()>=10&&!vRecs(v).some(r=>kindOf(r)==='tax'&&(String(r.date).startsWith(ym)||(r.category==='자동차세 연납'&&String(r.date).startsWith(today().slice(0,4))))))out.push({lv:'info',t:`자동차세 ${m===6?'1기':'2기'}분 낼 때예요`,s:`${m}월 말까지`,btn:`<button class="al-b" data-a="addrec" data-k="tax">기록</button>`})}
   const d=dueReminder();if(d&&!(hd.state==='on'))out.push({lv:'info',t:'오늘 주행거리를 아직 안 적었어요',s:`${d} 알림`,btn:`<button class="al-b" data-a="odo">입력</button>`});
   const b=backupDue();if(b)out.push({lv:'info',t:b.never?'아직 백업한 적이 없어요':`백업한 지 ${b.days}일 지났어요`,s:'드라이브에 백업',btn:`<button class="al-b" data-a="filebackup">백업</button><button class="al-x" data-a="bsnooze" aria-label="나중에">✕</button>`});
   return out;
@@ -847,7 +882,7 @@ function viewHome(){
   ${upcoming.length?`<section class="blk"><h3>다가오는 교체 <a data-a="go" data-t="parts">전체</a></h3><div class="ups">${upcoming.map(({it,s:st})=>`<button class="up" data-a="itemhist" data-id="${it.id}"><span class="up-n">${esc(it.name)}</span><span class="up-d">${st.predDays>60?'약 '+Math.round(st.predDays/30)+'개월':st.predDays+'일'} 뒤</span><span class="up-bar"><i style="width:${Math.min(100,Math.round(st.ratio*100))}%"></i></span></button>`).join('')}</div></section>`:''}
   <section class="blk spend" data-a="go" data-t="stats"><div><span>이번 달</span><b>${fmt(sums.month)}<i>원</i></b></div><div><span>${new Date().getFullYear()}년</span><b>${fmt(sums.year)}<i>원</i></b></div></section>
   <section class="blk"><h3>최근 기록 <a data-a="go" data-t="history">전체</a></h3>
-  ${recent.length?`<div class="list">${recent.map(recRow).join('')}</div>`:`<p class="empty-l">+ 버튼으로 첫 기록을 남겨 보세요</p>`}</section>
+  ${recent.length?`<div class="list">${recent.map(r=>recRow(r)).join('')}</div>`:`<p class="empty-l">+ 버튼으로 첫 기록을 남겨 보세요</p>`}</section>
   </div>`;
 }
 const unitOf=(v=V())=>v&&v.fuel==='전기'?'kWh':'L';
@@ -857,14 +892,13 @@ function fuelEff(v){
   f.forEach(r=>{if(last){acc+=Number(r.liters)||0;if(r.full){if(acc>0&&r.km>last.km)out[r.id]=(r.km-last.km)/acc;last=r;acc=0}}else if(r.full){last=r;acc=0}});
   return out;
 }
-function recRow(r){
-  const k=KIND[kindOf(r)];
-  const fe=r.kind==='fuel'?(fuelEff(V())[r.id]):null;
-  const sub=[dot(r.date),r.km?fmt(r.km)+'km':'',r.kind==='fuel'&&r.liters?`${r.liters}${unitOf()}`:'',fe?`연비 ${fe.toFixed(1)}km/${unitOf()}`:'',(r.kind==='parts'||r.kind==='fuel')?'':(r.category!==r.title?r.category:''),r.shop].filter(Boolean).join(' · ');
-  return `<div class="rec" data-a="recdetail" data-id="${esc(r.id)}"><div class="badge" style="background:${k.hex}22;color:${k.hex}">${k.short}</div>
-  <div class="t"><b>${esc(r.title||k.full)}${r.spec?` <span style="color:var(--dim);font-size:12px">${esc(r.spec)}</span>`:''}</b><span>${esc(sub)}</span></div><div class="amt">${won(total(r))}</div></div>`;
+function recRow(r,showV,short){
+  const kk=kindOf(r),k=KIND[kk],rv=vById(r.vehicleId)||V();
+  const fe=r.kind==='fuel'?(fuelEff(rv)[r.id]):null,u=unitOf(rv);
+  const sub=[showV?rv&&rv.name:'',short?dot(r.date).slice(5):dot(r.date),r.km&&!SMALL_KINDS.includes(kk)?fmt(r.km)+'km':'',r.kind==='fuel'&&r.liters?`${r.liters}${u}`:'',fe?`연비 ${fe.toFixed(1)}`:'',r.shop].filter(Boolean).join(' · ');
+  return `<div class="rec" data-a="recdetail" data-id="${esc(r.id)}">${showV?`<i class="vdot" style="background:${vHex(r.vehicleId)}"></i>`:''}<div class="badge" style="background:${k.hex}22;color:${k.hex}">${k.short}</div>
+  <div class="t"><b>${esc(r.title||k.full)}${r.spec?` <span style="color:var(--dim);font-size:12px">${esc(r.spec)}</span>`:''}</b><span>${esc(sub)}</span></div><div class="amt">${fmt(total(r))}</div></div>`;
 }
-
 function viewParts(){
   const v=V(),its=vItems(v).map(it=>({it,s:itemStatus(it,v)}));
   const order={bad:0,warn:1,ok:2,none:3};
@@ -889,20 +923,42 @@ function viewParts(){
   </div>`;
 }
 
+const HK=[['all','전체'],['maint','정비·소모품'],['fuel','주유'],['toll','통행료'],['fixed','세금·보험'],['wash','세차'],['etc','기타']];
+const hkMatch=(r,k)=>{const kk=kindOf(r);return k==='all'||(k==='maint'?kk==='parts'||kk==='repair':k==='fixed'?kk==='tax'||kk==='ins':kk===k)};
 function viewHistory(){
-  return `${topBar('정비 기록')}
-  <div class="sec narrow" style="margin-top:10px">
-  <div class="chips">${[['all','전체'],['parts','소모품'],['repair','정비'],['fuel','주유'],['wash','세차'],['etc','기타']].map(([k,l])=>`<button class="fchip ${histKind===k?'on':''}" data-a="hkind" data-k="${k}">${l}</button>`).join('')}</div>
-  <input class="search" id="hq" placeholder="정비 내용, 부품, 정비소 검색" value="${esc(histQ)}">
-  <div id="histlist"></div></div>`;
+  const multi=S.vehicles.length>1;if(!histVeh||(histVeh!=='all'&&!vById(histVeh)))histVeh=multi?'all':S.activeId;
+  return `${topBar('기록')}
+  <div class="sec narrow tl-top" style="margin-top:10px">
+  ${multi?`<div class="chips vchips"><button class="fchip ${histVeh==='all'?'on':''}" data-a="hveh" data-k="all">전체 ${S.vehicles.length}대</button>${S.vehicles.map(v=>`<button class="fchip ${histVeh===v.id?'on':''}" data-a="hveh" data-k="${v.id}"><i class="vdot" style="background:${vHex(v.id)}"></i>${esc(v.name)}</button>`).join('')}</div>`:''}
+  <div class="chips">${HK.map(([k,l])=>`<button class="fchip ${histKind===k?'on':''}" data-a="hkind" data-k="${k}">${l}</button>`).join('')}</div>
+  <input class="search" id="hq" placeholder="내용, 부품, 정비소 검색" value="${esc(histQ)}">
+  </div><div class="sec narrow" style="margin-top:6px"><div id="histlist"></div></div>`;
 }
 function renderHistList(){
   const el=$('#histlist');if(!el)return;
-  const q=histQ.trim().toLowerCase();
-  const rs=vRecs().filter(r=>(histKind==='all'||r.kind===histKind)&&(!q||[r.title,r.spec,r.shop,r.memo,r.category].join(' ').toLowerCase().includes(q))).sort(sortRec);
-  if(!rs.length){el.innerHTML=`<div class="empty"><b>기록이 없어요</b>오른쪽 아래 + 버튼으로 정비 내역을 추가해 보세요.<br>디퍼런셜 커플링, 토크컨버터처럼 주기가 없는 정비도 '일반 정비'로 남길 수 있어요.</div>`;return}
+  const q=histQ.trim().toLowerCase(),all=histVeh==='all',cy=String(new Date().getFullYear());
+  const base=all?R.filter(r=>vById(r.vehicleId)):R.filter(r=>r.vehicleId===histVeh);
+  const rs=base.filter(r=>hkMatch(r,histKind)&&(!q||[r.title,r.spec,r.shop,r.memo,r.category].join(' ').toLowerCase().includes(q))).sort(sortRec);
+  if(!rs.length){el.innerHTML=`<div class="empty-l">${q||histKind!=='all'?'조건에 맞는 기록이 없어요':'+ 버튼으로 첫 기록을 남겨 보세요'}</div>`;return}
+  let head='';
+  if(all){const yr=rs.filter(r=>String(r.date).startsWith(cy));const per=S.vehicles.map(v=>[v,yr.filter(r=>r.vehicleId===v.id).reduce((a,r)=>a+total(r),0)]);const mx=Math.max(1,...per.map(x=>x[1]));
+    head=`<div class="vsum">${per.map(([v,a])=>`<button class="vs" data-a="hveh" data-k="${v.id}"><span><i class="vdot" style="background:${vHex(v.id)}"></i>${esc(v.name)}</span><b>${fmt(a)}<i>원</i></b><em><u style="width:${a/mx*100}%;background:${vHex(v.id)}"></u></em></button>`).join('')}</div><p class="vsum-l">${cy}년 지출${histKind!=='all'?' · '+HK.find(x=>x[0]===histKind)[1]:''}</p>`}
   const groups={};rs.forEach(r=>{const k=String(r.date).slice(0,7);(groups[k]=groups[k]||[]).push(r)});
-  el.innerHTML=Object.keys(groups).sort().reverse().map(k=>{const g=groups[k];return `<div class="mhead"><span>${k.slice(0,4)}년 ${+k.slice(5,7)}월 · ${g.length}건</span><b>${won(g.reduce((a,r)=>a+total(r),0))}</b></div><div class="card list" style="padding:4px 14px">${g.map(recRow).join('')}</div>`}).join('');
+  el.innerHTML=head+Object.keys(groups).sort().reverse().map(k=>{
+    const g=groups[k],y=k.slice(0,4),m=+k.slice(5,7);
+    const vt=all?S.vehicles.map(v=>[v.id,g.filter(r=>r.vehicleId===v.id).reduce((a,r)=>a+total(r),0)]).filter(x=>x[1]):[];
+    const big=g.filter(r=>!SMALL_KINDS.includes(kindOf(r)));
+    const small={};g.filter(r=>SMALL_KINDS.includes(kindOf(r))).forEach(r=>{const key=r.vehicleId+'|'+kindOf(r);(small[key]=small[key]||[]).push(r)});
+    const smallRows=Object.entries(small).map(([key,list])=>{const [vid,kk]=key.split('|'),K=KIND[kk];
+      if(list.length<3&&histKind!==kk)return list.map(r=>({d:r.date,h:recRow(r,all,1)}));
+      if(histKind===kk)return list.map(r=>({d:r.date,h:recRow(r,all,1)}));
+      const sum=list.reduce((a,r)=>a+total(r),0),d=list[0].date;
+      return [{d,h:`<details class="grp"><summary class="rec">${all?`<i class="vdot" style="background:${vHex(vid)}"></i>`:''}<div class="badge" style="background:${K.hex}22;color:${K.hex}">${K.short}</div><div class="t"><b>${K.label} ${list.length}건</b><span>${[all?(vById(vid)||{}).name:'',dot(list[list.length-1].date).slice(5)+' ~ '+dot(d).slice(5)].filter(Boolean).join(' · ')}</span></div><div class="amt">${fmt(sum)}</div></summary><div class="grp-in">${list.map(r=>recRow(r,false,1)).join('')}</div></details>`}];
+    }).flat();
+    const rows=[...big.map(r=>({d:r.date,h:recRow(r,all,1)})),...smallRows].sort((a,b)=>String(b.d).localeCompare(String(a.d))).map(x=>x.h).join('');
+    return `<div class="tl-m"><div class="tl-h"><b>${y===cy?'':y+'년 '}${m}월</b><span class="tl-sum">${fmt(g.reduce((a,r)=>a+total(r),0))}원</span></div>
+    ${vt.length>1?`<div class="tl-v">${vt.map(([id,a])=>`<span><i class="vdot" style="background:${vHex(id)}"></i>${esc(vById(id).name)} ${fmt(a)}</span>`).join('')}</div>`:''}
+    <div class="list">${rows}</div></div>`}).join('');
 }
 
 function niceMax(m){if(m<=0)return 100000;const p=Math.pow(10,Math.floor(Math.log10(m)));const n=m/p;return (n<=1?1:n<=2?2:n<=5?5:10)*p}
@@ -973,7 +1029,7 @@ function viewStats(){
     const ms=yr.filter(r=>+String(r.date).slice(5,7)-1===statMonth).sort(sortRec);const m=months[statMonth];
     monthBox=`<div class="card" style="margin-top:10px"><div class="row"><b>${statMonth+1}월 상세</b><b>${won(KEYS.reduce((a,k)=>a+m[k],0))}</b></div>
     <div class="legend">${KEYS.map(k=>`<span><i style="background:${KIND[k].hex}"></i>${KIND[k].label} ${won(m[k])}</span>`).join('')}</div>
-    <div class="list" style="margin-top:6px">${ms.length?ms.map(recRow).join(''):'<div class="empty" style="padding:14px">이 달의 기록이 없어요</div>'}</div></div>`;
+    <div class="list" style="margin-top:6px">${ms.length?ms.map(r=>recRow(r)).join(''):'<div class="empty" style="padding:14px">이 달의 기록이 없어요</div>'}</div></div>`;
   }
   return `${topBar('지출 통계')}
   <div class="sec" style="margin-top:10px"><div class="row">
@@ -993,6 +1049,7 @@ function viewStats(){
    <div class="split"><i style="width:${(partSum+laborSum)?partSum/(partSum+laborSum)*100:0}%;background:#3fb8e6"></i><i style="flex:1;background:#2c4a73"></i></div></div></div>
   </div><div class="col">
   ${statScope==='active'?driveSection(v,statYear,yr,sum).replace('<div class="sec">','<div class="sec first">'):''}
+  ${statScope==='all'&&S.vehicles.length>1?(()=>{const per=S.vehicles.map(x=>[x,yr.filter(r=>r.vehicleId===x.id).reduce((a,r)=>a+total(r),0)]);const mx=Math.max(1,...per.map(p=>p[1]));return `<div class="sec first"><h3>차량별 지출</h3><div class="card">${per.map(([x,a])=>`<div class="hbar"><div class="row"><div><i class="vdot" style="background:${vHex(x.id)}"></i>${esc(x.name)}</div><div><b>${won(a)}</b> <span>${sum?Math.round(a/sum*100):0}%</span></div></div><div class="bar"><i style="width:${a/mx*100}%;background:${vHex(x.id)}"></i></div></div>`).join('')}</div></div>`})():''}
   <div class="sec"><h3>지출이 큰 항목</h3><div class="card">${topList.length?topList.map(([t,a],i)=>`<div class="row" style="padding:8px 0;${i?'border-top:1px solid rgba(34,55,92,.6)':''}"><span>${i+1}. ${esc(t)}</span><b>${won(a)}</b></div>`).join(''):'<div class="empty" style="padding:14px">기록이 없어요</div>'}</div></div>
   <div class="sec"><h3>연도별 지출</h3><div class="card">${yearly.map(([y,a])=>`<div class="hbar"><div class="row"><div>${y}년</div><b>${won(a)}</b></div><div class="bar"><i style="width:${a/ymax*100}%;background:${y===statYear?'var(--accent)':'#2c4a73'}"></i></div></div>`).join('')}</div></div>
   </div></div>`;
@@ -1062,22 +1119,27 @@ function updSum(){const f=$('#rf');if(!f)return;const k=f.querySelector('[name=k
   if(k==='parts'||k==='repair')t+=num(f.laborCost.value);
   const el=$('#rfsum');if(el)el.textContent=t?`저장 · ${won(t)}`:'저장';qfSync()}
 
-const KIND_ICON={parts:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3.6 17.1a2 2 0 0 0 2.8 2.8l5.7-5.7a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.2-.6-.6-2.2z"/>',repair:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/>',fuel:'<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M4 10h10M14 8l3 2v7a1.5 1.5 0 0 0 3 0V8l-3-3"/>',wash:'<path d="M12 3s-5 6-5 9.5a5 5 0 0 0 10 0C17 9 12 3 12 3z"/>',etc:'<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/>'};
-const KIND_NAME={parts:'소모품',repair:'정비',fuel:'주유',wash:'세차',etc:'기타'};
+const KIND_ICON={parts:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3.6 17.1a2 2 0 0 0 2.8 2.8l5.7-5.7a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.2-.6-.6-2.2z"/>',repair:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/>',fuel:'<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M4 10h10M14 8l3 2v7a1.5 1.5 0 0 0 3 0V8l-3-3"/>',wash:'<path d="M12 3s-5 6-5 9.5a5 5 0 0 0 10 0C17 9 12 3 12 3z"/>',etc:'<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/>',toll:'<path d="M4 21 9 3M20 21 15 3M12 6v2M12 11v2M12 16v3"/>',tax:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>',ins:'<path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.9 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/>'};
+const KIND_NAME={parts:'소모품',repair:'정비',fuel:'주유',toll:'통행료',tax:'세금',ins:'보험',wash:'세차',etc:'기타'};
 const REPAIR_CAT_OF=t=>{const m={'디퍼런셜':'변속기 / 구동계','토크':'변속기 / 구동계','미션':'변속기 / 구동계','등속':'변속기 / 구동계','로어암':'조향 / 현가','쇼크':'조향 / 현가','휠':'조향 / 현가','타이밍':'엔진','인젝터':'엔진','DPF':'엔진','워터':'냉각','알터':'전장','스타트':'전장','브레이크':'제동'};const k=Object.keys(m).find(k=>String(t).includes(k));return k?m[k]:'기타'};
+function defTax(){const m=new Date().getMonth()+1;return m<=3?'자동차세 연납':m<=8?'자동차세 1기':'자동차세 2기'}
+function nextYear(d){const x=new Date(d);x.setFullYear(x.getFullYear()+1);return toISO(x)}
 function lastShops(){try{return JSON.parse(lsGet('chagyebu.shops','[]'))||[]}catch(e){return []}}
 function recordForm(o={}){
-  const r=o.record||{},kind=r.kind||o.kind||'parts',v=V(),items=vItems(v),edit=!!r.id;
+  const r=o.record||{},kind=r.kind||o.kind||'parts',edit=!!r.id;
+  const vid=r.vehicleId||o.vehicleId||(tab()==='history'&&histVeh&&histVeh!=='all'&&vById(histVeh)?histVeh:S.activeId);
+  const v=vById(vid)||V(),items=vItems(v);
   const sel=new Set(r.itemId?[r.itemId]:o.itemId?[o.itemId]:[]);
   const u=unitOf(v),defFuel=v.fuel==='디젤'?'경유':v.fuel==='LPG'?'LPG':v.fuel==='전기'?'전기 충전':'휘발유';
   const nv=x=>x?fmt(x):'';
-  const km=r.km||o.km||curOdo(v)||'';
+  const km=r.km||o.km||(['tax','ins'].includes(kind)?'':curOdo(v))||'';
   const kmSrc=r.km?'':(hd.state==='on'?'블루링크 기준':'최근 주행거리');
   const chips=(name,arr,cur)=>`<input type="hidden" name="${name}" value="${esc(cur||arr[0])}"><div class="chips2">${(cur&&!arr.includes(cur)?[cur,...arr]:arr).map(c=>`<button type="button" class="ch ${c===(cur||arr[0])?'on':''}" data-a="qchip" data-f="${name}" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>`;
   const shops=lastShops();
   return `<div class="sh-h"><b>${edit?'기록 수정':'기록하기'}</b><button class="x" data-a="close" aria-label="닫기">✕</button></div>
   <form id="rf" class="form qf k-${kind}" data-id="${esc(r.id||'')}" onsubmit="return false">
-  <input type="hidden" name="kind" value="${kind}">
+  <input type="hidden" name="kind" value="${kind}"><input type="hidden" name="vehicleId" value="${v.id}">
+  ${S.vehicles.length>1&&!edit?`<div class="chips2 vpick">${S.vehicles.map(x=>`<button type="button" class="ch ${x.id===v.id?'on':''}" data-a="qveh" data-id="${x.id}"><i class="vdot" style="background:${vHex(x.id)}"></i>${esc(x.name)}</button>`).join('')}</div>`:''}
   <div class="kinds">${KEYS.map(k=>`<button type="button" data-a="kind" data-k="${k}" class="${k===kind?'on':''}" ${edit&&k!==kind?'disabled':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${KIND_ICON[k]}</svg>${KIND_NAME[k]}</button>`).join('')}</div>
   <div class="g-parts">
     ${items.length?(edit?'':`<p class="q-l">교체한 항목을 모두 눌러 주세요</p><div class="chips2 pch">${items.map(i=>`<button type="button" class="ch ${sel.has(i.id)?'on':''}" data-a="pitem" data-id="${i.id}">${esc(i.name)}</button>`).join('')}</div>`)
@@ -1088,6 +1150,10 @@ function recordForm(o={}){
     <div class="chips2 sug">${REPAIR_SUGS.slice(0,8).map(x=>`<button type="button" class="ch" data-a="sug" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>
     <input type="hidden" name="rcat" value="${esc(r.kind==='repair'?r.category:'기타')}"></div>
   <div class="g-wash">${chips('wtype',WASH_TYPES,r.kind==='wash'?r.category:'')}</div>
+  <div class="g-toll"><input class="q-in sm" name="ttitle" value="${esc(r.kind==='toll'&&r.title!=='통행료'?r.title:'')}" placeholder="구간 (선택)  예) 서울 → 대전" autocomplete="off"></div>
+  <div class="g-tax">${chips('tcat',TAX_CATS,r.kind==='tax'?r.category:defTax())}</div>
+  <div class="g-ins"><input class="q-in sm" name="insurer" value="${esc(r.kind==='ins'&&r.title!=='자동차보험'?r.title:(v.insurer||''))}" placeholder="보험사 (선택)  예) ○○손해보험" autocomplete="off">
+    <label class="q-f">다음 갱신일<input type="date" name="insRenew" value="${esc(r.kind==='ins'?(v.insRenew||''):nextYear(r.date||today()))}"></label></div>
   <div class="g-etc">${chips('ecat',ETC_CATS,r.kind==='etc'?r.category:'')}<input class="q-in sm" name="etitle" value="${esc(r.kind==='etc'&&r.title!==r.category?r.title:'')}" placeholder="내용 (선택)"></div>
   <div class="q-amt"><input class="num" name="partCost" inputmode="numeric" value="${nv(r.kind!=='parts'?r.partCost:'')}" placeholder="0" aria-label="금액"><span>원</span></div>
   <div class="g-fuel"><input type="hidden" name="ftype" value="${esc(r.kind==='fuel'?r.category:defFuel)}">
@@ -1114,7 +1180,7 @@ function qfSync(){
 }
 async function saveRecordFromForm(){
   const f=$('#rf');if(!f)return;const fd=new FormData(f);const kind=fd.get('kind');
-  const editId=f.dataset.id,old=editId?R.find(x=>x.id===editId):null;const v=old?S.vehicles.find(x=>x.id===old.vehicleId)||V():V();
+  const editId=f.dataset.id,old=editId?R.find(x=>x.id===editId):null;const v=old?S.vehicles.find(x=>x.id===old.vehicleId)||V():(vById(fd.get('vehicleId'))||V());
   const now=Date.now();
   const base={vehicleId:v.id,kind,date:fd.get('date'),km:num(fd.get('km')),shop:String(fd.get('shop')||'').trim(),memo:String(fd.get('memo')||'').trim(),updatedAt:now};
   if(!base.date)return toast('날짜를 입력해 주세요');
@@ -1131,6 +1197,10 @@ async function saveRecordFromForm(){
     if(kind==='repair'){rec.title=String(fd.get('rtitle')||'').trim();if(!rec.title)return toast('무엇을 정비했는지 적어 주세요');rec.category=fd.get('rcat')&&fd.get('rcat')!=='기타'?fd.get('rcat'):REPAIR_CAT_OF(rec.title);rec.spec=String(fd.get('spec')||'').trim()}
     else if(kind==='fuel'){rec.category=fd.get('ftype');rec.title='주유';rec.liters=Number(String(fd.get('liters')||'').replace(/[^\d.]/g,''))||0;rec.unitPrice=num(fd.get('unitPrice'));rec.full=!!fd.get('full');if(!rec.partCost&&rec.liters&&rec.unitPrice)rec.partCost=Math.round(rec.liters*rec.unitPrice);if(!rec.partCost)return toast('주유 금액을 입력해 주세요')}
     else if(kind==='wash'){rec.category=fd.get('wtype');rec.title=rec.category;if(!rec.partCost)return toast('세차 금액을 입력해 주세요')}
+    else if(kind==='toll'){rec.category='통행료';rec.title=String(fd.get('ttitle')||'').trim()||'통행료';if(!rec.partCost)return toast('통행료를 입력해 주세요')}
+    else if(kind==='tax'){rec.category=fd.get('tcat');rec.title=rec.category;if(!rec.partCost)return toast('세금 금액을 입력해 주세요')}
+    else if(kind==='ins'){rec.category='자동차보험';const ins=String(fd.get('insurer')||'').trim();rec.title=ins||'자동차보험';if(!rec.partCost)return toast('보험료를 입력해 주세요');
+      const rn=fd.get('insRenew');v.insRenew=rn||'';v.insurer=ins;v.insAmt=rec.partCost;saveGarage()}
     else{rec.category=fd.get('ecat');rec.title=String(fd.get('etitle')||'').trim()||rec.category;if(!rec.partCost)return toast('금액을 입력해 주세요')}
     recs.push(rec);
   }
@@ -1141,10 +1211,10 @@ async function saveRecordFromForm(){
   render();closeSheet();toast(old?'수정했어요':recs.length>1?`${recs.length}개 항목을 저장했어요`:'저장했어요');
 }
 function recDetail(id){
-  const r=R.find(x=>x.id===id);if(!r)return;const k=KIND[kindOf(r)];const fe=r.kind==='fuel'?fuelEff(V())[r.id]:null;
+  const r=R.find(x=>x.id===id);if(!r)return;const k=KIND[kindOf(r)];const fe=r.kind==='fuel'?fuelEff(vById(r.vehicleId)||V())[r.id]:null;
   openSheet(`<div class="sh-h"><b>${esc(r.title||k.full)}</b><button class="x" data-a="close">✕</button></div>
   <span class="chip" style="background:${k.hex}22;color:${k.hex}">${k.full}${r.kind!=='parts'&&r.category?' · '+esc(r.category):''}</span>
-  <dl class="kv" style="margin-top:14px"><dt>작업일자</dt><dd>${dot(r.date)}</dd>${r.km?`<dt>주행거리</dt><dd>${fmt(r.km)}km</dd>`:''}${r.spec?`<dt>부품</dt><dd>${esc(r.spec)}</dd>`:''}
+  <dl class="kv" style="margin-top:14px">${S.vehicles.length>1&&vById(r.vehicleId)?`<dt>차량</dt><dd>${esc(vById(r.vehicleId).name)}</dd>`:''}<dt>날짜</dt><dd>${dot(r.date)}</dd>${r.km?`<dt>주행거리</dt><dd>${fmt(r.km)}km</dd>`:''}${r.spec?`<dt>부품</dt><dd>${esc(r.spec)}</dd>`:''}
   ${r.kind==='fuel'?`${r.liters?`<dt>주유량</dt><dd>${r.liters}${unitOf()}${r.full?' (가득)':''}</dd>`:''}${r.unitPrice?`<dt>단가</dt><dd>${won(r.unitPrice)}/${unitOf()}</dd>`:''}${fe?`<dt>연비</dt><dd>${fe.toFixed(1)}km/${unitOf()}</dd>`:''}`:''}
   ${(r.kind==='parts'||r.kind==='repair')?`<dt>부품가</dt><dd>${won(r.partCost)}</dd><dt>공임</dt><dd>${won(r.laborCost)}</dd>`:`<dt>금액</dt><dd>${won(r.partCost)}</dd>`}
   <dt>합계</dt><dd><b>${won(total(r))}</b></dd>${r.shop?`<dt>정비소</dt><dd>${esc(r.shop)}</dd>`:''}${r.memo?`<dt>메모</dt><dd style="white-space:pre-wrap">${esc(r.memo)}</dd>`:''}</dl>
@@ -1261,6 +1331,7 @@ document.addEventListener('click',async e=>{
       updSum();break}
     case 'qchip':{const f=$('#rf');f.querySelector(`[name=${d.f}]`).value=d.v;el.parentElement.querySelectorAll('.ch').forEach(b=>b.classList.toggle('on',b===el));break}
     case 'shopchip':$('#rf').shop.value=d.v;break;
+    case 'qveh':{const f=$('#rf');const k=f.kind.value;openSheet(recordForm({kind:k,vehicleId:d.id}));break}
     case 'recdetail':recDetail(d.id);break;
     case 'editrec':openSheet(recordForm({record:R.find(x=>x.id===d.id)}));break;
     case 'delrec':confirmSheet('이 기록을 삭제할까요? 삭제하면 되돌릴 수 없어요.','삭제',async()=>{await removeRecord(d.id);render();toast('삭제했어요')});break;
@@ -1328,6 +1399,7 @@ document.addEventListener('click',async e=>{
       saveGarage();closeSheet();if(!ex)location.hash='home';render();toast(ex?'수정했어요':'차량을 등록했어요');break}
     case 'delv':{const x=S.vehicles.find(v=>v.id===d.id);confirmSheet(`'${esc(x.name)}' 차량과 소모품 항목, 정비 기록 ${R.filter(r=>r.vehicleId===d.id).length}건을 모두 삭제할까요?`,'모두 삭제',async()=>{const ids=R.filter(r=>r.vehicleId===d.id).map(r=>r.id);S.vehicles=S.vehicles.filter(v=>v.id!==d.id);S.items=S.items.filter(i=>i.vehicleId!==d.id);if(P[d.id]&&P[d.id].data)savePhoto(d.id,null);if(S.activeId===d.id)S.activeId=S.vehicles[0]?.id||null;await saveGarage();for(const id of ids)await removeRecord(id);render();toast('삭제했어요')});break}
     case 'hkind':histKind=d.k;render();break;
+    case 'hveh':histVeh=d.k;if(d.k!=='all'&&location.hash!=='#history'){}render();break;
     case 'smonth':{const m=+d.m;statMonth=statMonth===m?null:m;render();break}
     case 'syear':{const ys=[...new Set((statScope==='all'?R:vRecs()).map(r=>+String(r.date).slice(0,4)).filter(Boolean).concat([new Date().getFullYear()]))].sort((a,b)=>a-b);const i=ys.indexOf(statYear)+(+d.d);if(ys[i]){statYear=ys[i];statMonth=null;render()}break}
     case 'sscope':statScope=d.k;statMonth=null;render();break;
