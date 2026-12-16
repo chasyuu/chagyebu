@@ -102,3 +102,35 @@ console.log('hd tests passed');
   const waits = []; await worker.scheduled({ scheduledTime: KST('23:52').getTime() }, env3, { waitUntil: (p) => waits.push(p) }); await Promise.all(waits);
   console.log('hd daily tests passed');
 }
+
+// ---- 개인정보 제3자 제공 동의(/hd/agree → /hd/agreed) · 해지 알림(/hd/revoked) ----
+{
+  const st={}; const env3={...env,SUBS:{get:async(k,t)=>st[k]?(t==='json'?JSON.parse(st[k]):st[k]):null,put:async(k,v)=>{st[k]=v},delete:async k=>{delete st[k]},list:async({prefix})=>({keys:Object.keys(st).filter(k=>k.startsWith(prefix)).map(name=>({name})),list_complete:true})}};
+  st['hd:user33333333']=JSON.stringify({access:'AT"<x',refresh:'RT1',exp:Date.now()+3600e3,carId:'CAR9',cars:[{carId:'CAR9'}],cache:{at:Date.now(),rows:[]}});
+  const RET='https://me.github.io/chagyebu/';
+  let r=await worker.fetch(new Request(W+'/hd/agree?id=user33333333&return='+encodeURIComponent(RET)),env3);
+  assert.equal(r.status,200); const html=await r.text();
+  assert(html.includes('action="https://dev.kr-ccapi.hyundai.com/api/v1/car-service/terms/agreement"'));
+  assert(html.includes('name="token" value="Bearer AT&#34;&#60;x"'),'token escaped');
+  const ast=html.match(/name="state" value="([^"]+)"/)[1];
+  assert(st['hdagree:'+ast]);
+  r=await worker.fetch(new Request(W+'/hd/agreed?userId=U77&state='+ast),env3);
+  assert.equal(r.headers.get('location'),RET+'#hd-agreed');
+  let rec=JSON.parse(st['hd:user33333333']); assert.equal(rec.agreed.userId,'U77'); assert(!rec.cache,'cache cleared'); assert(!st['hdagree:'+ast]);
+  r=await worker.fetch(new Request(W+'/hd/agreed?userId=U77&state='+ast),env3); assert.equal(r.status,400,'replay');
+  // 오류로 돌아오면 코드만 붙여서 앱으로
+  r=await worker.fetch(new Request(W+'/hd/agree?id=user33333333&return='+encodeURIComponent(RET)),env3);
+  const ast2=(await r.text()).match(/name="state" value="([^"]+)"/)[1];
+  r=await worker.fetch(new Request(W+'/hd/agreed?errCode=4046&errMsg=No&state='+ast2),env3);
+  assert.equal(r.headers.get('location'),RET+'#hd-agreeerr-4046');
+  // 연결 안 된 id · 이상한 돌아갈 주소
+  r=await worker.fetch(new Request(W+'/hd/agree?id=nobody0000&return='+encodeURIComponent(RET)),env3); assert.equal(r.headers.get('location'),RET+'#hd-error');
+  r=await worker.fetch(new Request(W+'/hd/agree?id=user33333333&return=javascript:alert(1)'),env3); assert.equal(r.status,400);
+  // status 에 동의 여부
+  let s3=await worker.fetch(new Request(W+'/hd/status',{method:'POST',body:JSON.stringify({id:'user33333333'})}),env3).then(r=>r.json()); assert.equal(s3.agreed,true);
+  // 현대 해지 알림
+  r=await worker.fetch(new Request(W+'/hd/revoked',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:'U77',type:'AGREEMENT_WITHDRAW'})}),env3);
+  assert.equal(r.status,200); rec=JSON.parse(st['hd:user33333333']); assert(!rec.agreed); assert.equal(rec.revoked.type,'AGREEMENT_WITHDRAW');
+  r=await worker.fetch(new Request(W+'/hd/revoked',{method:'POST',body:'garbage'}),env3); assert.equal(r.status,200);
+  console.log('hd agree tests passed');
+}

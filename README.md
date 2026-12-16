@@ -282,6 +282,7 @@ claude.ai 링크에서 쓰던 기록이 있다면 이렇게 옮겨요.
 3. 프로젝트 **설정**의 **계정 API Redirect URL**에 아래 주소를 넣어요.
    - `https://chagyebu-push.○○.workers.dev/hd/callback`
    - 4단계 ⑥에서 나온 서버 주소 뒤에 `/hd/callback`을 붙인 주소예요.
+   - 같은 화면 **데이터 API** 칸도 채워요. **Redirect URL** 은 `…workers.dev/hd/agreed`, **Callback URL** 은 `…workers.dev/hd/revoked` 예요(개인정보 제3자 제공 동의 · 해지 알림용).
 4. 사용할 데이터 API에서 **차량 리스트 조회**와 **누적 운행 거리 조회**를 사용하도록 설정해요. 콘솔에 해당 항목이 있을 때만 하면 돼요.
 
 ### 6-2. 서버에 설정 넣기

@@ -310,6 +310,65 @@ export async function hdHandle(req, env, pathname, json) {
     }
   }
 
+  // 개인정보 제3자 제공 동의(데이터 API): 브라우저가 현대 동의 화면으로 POST → 동의하면 /hd/agreed 로 돌아와요
+  if (req.method === 'GET' && pathname === '/hd/agree') {
+    const q = new URL(req.url).searchParams;
+    const id = q.get('id'), ret = okReturn(env, q.get('return') || '');
+    if (!validId(id) || !ret) return new Response('잘못된 요청이에요.', { status: 400 });
+    const rec = await env.SUBS.get(hdKey(id), 'json');
+    if (!rec) return Response.redirect(ret + '#hd-error', 302);
+    let access;
+    try { access = await hdAccess(env, rec); } catch { return Response.redirect(ret + '#hd-relogin', 302); }
+    if (rec.dirty) { delete rec.dirty; await env.SUBS.put(hdKey(id), JSON.stringify(rec)); }
+    const state = randomState();
+    await env.SUBS.put('hdagree:' + state, JSON.stringify({ id, ret }), { expirationTtl: 600 });
+    const at = (v) => String(v).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
+    const html = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="referrer" content="no-referrer"><title>정보 제공 동의</title>'
+      + '<body style="font-family:sans-serif;padding:24px"><p>현대자동차 정보 제공 동의 화면으로 이동하고 있어요…</p>'
+      + '<form id="f" method="post" action="' + at(hdDataOrigin(env) + '/api/v1/car-service/terms/agreement') + '">'
+      + '<input type="hidden" name="token" value="' + at('Bearer ' + access) + '"><input type="hidden" name="state" value="' + at(state) + '">'
+      + '<button>계속</button></form><script>document.getElementById("f").submit()</script>';
+    return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } });
+  }
+  if (req.method === 'GET' && pathname === '/hd/agreed') {
+    const q = new URL(req.url).searchParams;
+    // 규격서 예시처럼 '&?state=' 로 돌아와도 받아요
+    const st = q.get('state') || q.get('?state') || '';
+    const saved = st ? await env.SUBS.get('hdagree:' + st, 'json') : null;
+    if (!saved) return new Response('동의 요청이 만료됐어요. 차계부에서 다시 눌러 주세요.', { status: 400 });
+    await env.SUBS.delete('hdagree:' + st);
+    const err = q.get('errCode');
+    if (err) return Response.redirect(saved.ret + '#hd-agreeerr-' + String(err).replace(/\D/g, '').slice(0, 6), 302);
+    const rec = await env.SUBS.get(hdKey(saved.id), 'json');
+    if (rec) {
+      rec.agreed = { at: new Date().toISOString(), userId: String(q.get('userId') || '').slice(0, 100) };
+      delete rec.revoked; delete rec.cache; delete rec.vcache;
+      await env.SUBS.put(hdKey(saved.id), JSON.stringify(rec));
+    }
+    return Response.redirect(saved.ret + '#hd-agreed', 302);
+  }
+  // 현대가 보내는 알림(서비스 해지 · 차량 삭제 · 동의 철회): 그 사용자를 표시만 해 두고 200
+  if (pathname === '/hd/revoked') {
+    const t = await req.text().catch(() => '');
+    let b; try { b = JSON.parse(t); } catch { b = Object.fromEntries(new URLSearchParams(t)); }
+    b = b && typeof b === 'object' ? b : {};
+    const uid = String(b.userId || b.userid || '');
+    const type = String(b.type || b.eventType || '').slice(0, 40);
+    console.log('hd revoked', JSON.stringify({ keys: Object.keys(b), type }));
+    if (uid && env.SUBS.list) {
+      let cursor;
+      do {
+        const l = await env.SUBS.list({ prefix: 'hd:', cursor });
+        for (const k of l.keys || []) {
+          const rec = await env.SUBS.get(k.name, 'json');
+          if (rec && rec.agreed && rec.agreed.userId === uid) { rec.revoked = { at: new Date().toISOString(), type }; delete rec.agreed; await env.SUBS.put(k.name, JSON.stringify(rec)); }
+        }
+        cursor = l.list_complete ? null : l.cursor;
+      } while (cursor);
+    }
+    return json({ result: 'ok' });
+  }
+
   if (req.method !== 'POST') return json({ error: 'not found' }, 404);
   let body; try { body = await req.json(); } catch { return json({ error: 'bad json' }, 400); }
   if (!validId(body.id)) return json({ error: 'bad id' }, 400);
@@ -318,7 +377,7 @@ export async function hdHandle(req, env, pathname, json) {
 
   if (pathname === '/hd/status') {
     if (!rec) return json({ connected: false, stage: env.HD_STAGE === 'prd' ? 'prd' : 'dev' });
-    return json({ connected: true, stage: env.HD_STAGE === 'prd' ? 'prd' : 'dev', cars: rec.cars || [], carId: rec.carId || null, carError: rec.carError || null, last: rec.last || null });
+    return json({ connected: true, stage: env.HD_STAGE === 'prd' ? 'prd' : 'dev', cars: rec.cars || [], carId: rec.carId || null, carError: rec.carError || null, last: rec.last || null, agreed: !!rec.agreed, revoked: !!rec.revoked });
   }
   if (pathname === '/hd/disconnect') {
     if (rec && rec.access) { try { await fetch(HD_ACCOUNT + '/api/v1/user/oauth2/token', { method: 'POST', headers: { Authorization: hdBasic(env), 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ grant_type: 'delete', access_token: rec.access, redirect_uri: redirectUri }).toString() }); } catch {} }

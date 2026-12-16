@@ -1464,6 +1464,7 @@ document.addEventListener('click',async e=>{
     case 'pushon':enablePush();break;
     case 'filebackup':fileBackup();break;
     case 'hdconnect':hdConnect();break;
+    case 'hdagree':hdAgree();break;
     case 'hdpull':hdPull(true);break;
     case 'hdhome':hdPull(true).then(()=>hdVehicle(true));break;
     case 'hdvrefresh':hdVehicle(true);break;
@@ -1616,7 +1617,7 @@ const HD_WARN_ITEM={engineOil:'엔진오일',breakOil:'브레이크 오일',tire
 // 현대 디벨로퍼스 오류 코드 안내
 const HD_ERR={'4002':'요청 값 오류','4011':'인증 오류 (다시 연결 필요)','4012':'로그인 만료 (다시 연결 필요)','4014':'약관 미등록 상태','4016':'서비스 인증 값 오류','4041':'커넥티드 서비스(블루링크) 미가입 또는 무료기간 종료 차량','4043':'커넥티드 서비스 계약자 정보 없음','4045':'데이터 없음 (장기간 운행하지 않았거나 전송 지연)','4046':'보유 차량이 없는 계정','4047':'동의 이력 없음','4120':'먼저 호출해야 하는 API가 있음','5005':'개인정보 제3자 제공 미동의','5006':'이 API를 쓸 권한이 없음 (콘솔에서 API 사용 신청 필요)','5007':'등록되지 않은 서비스','5008':'서비스 ID 오류','5032':'데이터 조회를 지원하지 않는 차량','5041':'응답 시간 초과','404':'경로가 다름 (HD_PATHS로 수정)','403':'권한 없음','500':'현대 서버 오류'};
 const hdErrText=c=>c?(HD_ERR[String(c)]?`${HD_ERR[String(c)]} [${c}]`:`오류 [${c}]`):'';
-(function(){if(inFrame)return;const m=location.hash.match(/^#hd-(ok|denied|error)$/);if(!m)return;hdReturn=m[1];history.replaceState(null,'',location.pathname+location.search+'#garage')})();
+(function(){if(inFrame)return;const m=location.hash.match(/^#hd-(ok|denied|error|relogin|agreed|agreeerr-\d{1,6})$/);if(!m)return;hdReturn=m[1];history.replaceState(null,'',location.pathname+location.search+'#garage')})();
 const hdOn=()=>!inFrame&&mode==='local'&&!!lsGet(HD_ID,'');
 async function hdApi(path,body){
   const r=await fetch(pushServer()+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:lsGet(HD_ID,''),...(body||{})})});
@@ -1630,6 +1631,8 @@ function hdConnect(){
   if(V())lsSet(HD_VEH,V().id);
   location.href=pushServer()+'/hd/login?id='+encodeURIComponent(id)+'&return='+encodeURIComponent(location.origin+location.pathname);
 }
+// 개인정보 제3자 제공 동의 [5005]: 서버가 현대 동의 화면으로 넘겨 주고, 끝나면 #hd-agreed 로 돌아와요
+function hdAgree(){const id=lsGet(HD_ID,'');if(!pushServer()||!id)return;location.href=pushServer()+'/hd/agree?id='+encodeURIComponent(id)+'&return='+encodeURIComponent(location.origin+location.pathname)}
 async function hdRefreshStatus(){
   try{hd.info=await hdApi('/hd/status',{});hd.state=hd.info.connected?(hd.info.carId?'on':'pick'):'off'}
   catch(e){hd.state=e.code==='not-configured'?'no-config':'error';hd.err=e.detail||e.message}
@@ -1661,10 +1664,13 @@ async function hdAfterLoad(){
   if(hdReturn==='ok')toast('블루링크를 연결했어요');
   else if(hdReturn==='denied')toast('블루링크 연결을 취소했어요');
   else if(hdReturn==='error')toast('블루링크 연결 중 오류가 났어요. 서버 설정을 확인해 주세요');
+  else if(hdReturn==='relogin')toast('블루링크 로그인이 만료됐어요. 다시 연결해 주세요');
+  else if(hdReturn==='agreed')toast('정보 제공 동의를 마쳤어요');
+  else if(hdReturn&&hdReturn.startsWith('agreeerr-'))toast('정보 제공 동의를 마치지 못했어요 · '+hdErrText(hdReturn.slice(9)));
   if(!hdOn()||!pushServer())return renderHdUI();
   hd.state='checking';renderHdUI();
   await hdRefreshStatus();
-  if(hd.state==='on'&&(hdReturn==='ok'||lsGet(HD_AUTO,'1')==='1')){await hdPull(hdReturn==='ok');hdVehicle(false)}
+  if(hd.state==='on'&&(hdReturn==='ok'||hdReturn==='agreed'||lsGet(HD_AUTO,'1')==='1')){await hdPull(hdReturn==='ok'||hdReturn==='agreed');hdVehicle(false)}
 }
 async function hdVehicle(force){
   if(!hdOn()||!hd.info||!hd.info.carId)return;
@@ -1680,7 +1686,7 @@ async function hdCheck(){
     const rows=j.results.map(r=>`<div class="row" style="padding:9px 0;border-bottom:1px solid var(--line);align-items:flex-start"><div style="min-width:0"><b style="font-size:14px">${r.ok?'✅':'⚠️'} ${esc(({carlist:'차량 리스트',contract:'가입일·무료 종료일',odometer:'누적 운행 거리',dte:'주행 가능 거리',evBattery:'EV 배터리',evCharging:'EV 충전 상태'})[r.key]||((HD_WARN_LABEL[r.key]||r.key)+' 경고등'))}</b><div class="hint" style="margin:2px 0 0;word-break:break-all">${esc(r.path)}</div></div><div style="font-size:12.5px;text-align:right;color:${r.ok?'var(--ok)':'var(--warn)'};max-width:45%">${r.ok?'정상':esc(hdErrText(r.code||r.status))}</div></div>`).join('');
     openSheet(`<div class="sh-h"><b>블루링크 API 점검</b><button class="x" data-a="close">✕</button></div>
       <div class="hint" style="margin:0 0 8px">${j.stage==='prd'?'상용(prd)':'개발(dev)'} 환경 · ⚠️ 항목은 오른쪽 사유를 확인하세요</div>${rows}
-      <div class="hint" style="margin-top:12px">· [5006] 권한 없음 → 디벨로퍼스 콘솔에서 그 API 사용을 신청하세요.<br>· [404] 경로가 다름 → API 규격서의 경로를 GitHub Variable <b>HD_PATHS</b>에 넣고 서버 배포를 다시 실행하세요(가이드 참고).<br>· [5005] 제3자 제공 미동의 → 동의 절차가 필요해요. 이 결과 화면을 캡처해서 알려 주세요.</div>`);
+      <div class="hint" style="margin-top:12px">· [5006] 권한 없음 → 디벨로퍼스 콘솔에서 그 API 사용을 신청하세요.<br>· [404] 경로가 다름 → API 규격서의 경로를 GitHub Variable <b>HD_PATHS</b>에 넣고 서버 배포를 다시 실행하세요(가이드 참고).<br>· [5005] 제3자 제공 미동의 → 「정보 제공 동의하기」 를 눌러 현대자동차 화면에서 동의해 주세요.</div>${j.results.some(r=>String(r.code)==='5005')?`<div class="btns"><button class="btn primary" data-a="hdagree">정보 제공 동의하기</button></div>`:''}`);
   }catch(e){openSheet(`<div class="sh-h"><b>블루링크 API 점검</b><button class="x" data-a="close">✕</button></div><div class="hint">${e.code==='need-login'?'로그인이 만료됐어요. 다시 연결해 주세요.':'서버에 연결하지 못했어요.'}</div>`)}
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&hd.state==='on'&&lsGet(HD_AUTO,'1')==='1'&&Date.now()-hdLastVis>30*60000){hdLastVis=Date.now();hdPull(false)}});
@@ -1695,7 +1701,7 @@ function hdBox(){
   if(st==='pick')return intro+`<div style="font-size:14px;margin-top:6px">연결할 차량을 골라 주세요</div><div class="btns" style="flex-wrap:wrap">${cars.length?cars.map(c=>`<button class="btn ghost" data-a="hdpick" data-c="${esc(c.carId)}">${esc(c.nickname||c.name||c.carId)}</button>`).join(''):`<div class="hint">블루링크 계정에서 차량을 찾지 못했어요.${info.carError?' ('+esc(info.carError)+')':''}</div>`}</div>`;
   const lv=S.vehicles.find(x=>x.id===lsGet(HD_VEH,''));
   const last=info.last;
-  const msg={pulling:'<span style="color:var(--accent)">주행거리를 가져오는 중…</span>',relogin:'<span style="color:var(--warn)">블루링크 로그인이 만료됐어요. 다시 연결해 주세요</span>',error:`<span style="color:var(--bad)">가져오지 못했어요${hd.code?' · '+esc(hdErrText(hd.code)):''}</span>${hd.err?`<div class="hint" style="word-break:break-all">${esc(String(hd.err).slice(0,180))}</div>`:''}`}[st]||'';
+  const msg={pulling:'<span style="color:var(--accent)">주행거리를 가져오는 중…</span>',relogin:'<span style="color:var(--warn)">블루링크 로그인이 만료됐어요. 다시 연결해 주세요</span>',error:`<span style="color:var(--bad)">가져오지 못했어요${hd.code?' · '+esc(hdErrText(hd.code)):''}</span>${String(hd.code)==='5005'?`<div class="btns"><button class="btn primary" data-a="hdagree">정보 제공 동의하기</button></div><div class="hint">현대자동차 화면에서 차량 정보를 차계부에 주는 것에 한 번 동의하면 주행거리를 받아올 수 있어요.</div>`:hd.err?`<div class="hint" style="word-break:break-all">${esc(String(hd.err).slice(0,180))}</div>`:''}`}[st]||'';
   return `<div class="row"><div style="min-width:0"><b style="font-size:14.5px">${esc(car?(car.nickname||car.name):'블루링크 차량')}</b>${car&&car.nickname&&car.name?`<span class="hint" style="margin-left:6px">${esc(car.name)}</span>`:''}
     <div class="hint" style="margin-top:2px">최근 블루링크 주행거리 <b style="color:var(--text)">${last?`${fmt(last.km)}km · ${dot(last.date)}`:'아직 없음'}</b> · 가져온 시각 ${ago(+lsGet(HD_LAST,'0'))}</div></div></div>
    ${msg?`<div class="hint">${msg}</div>`:''}

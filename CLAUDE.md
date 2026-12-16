@@ -124,6 +124,7 @@ chagyebu/
     - **확인된 경로:** `carlist`(`/api/v1/car/profile/carlist`), `odometer`(`/api/v1/car/status/{carId}/odometer` → `{odometers:[{date:'YYYYMMDD',value,unit}]}`, unit 0=ft 1=km 2=m 3=mi), `dte`
     - **추정 경로:** `contract`, 경고등 7종(`lowFuelLight`, `tirePressureLamp`, `lampWire`, `smartKeyBattery`, `washerFluid`, `breakOil`, `engineOil`), EV
   - 오류 코드: 4011·4012는 다시 로그인, 5005는 제3자 제공 미동의, 5006은 권한 없음 등이에요. 한글 안내는 앱의 `HD_ERR`에 있어요.
+  - **제3자 제공 동의(2026-12-16):** `GET /hd/agree?id&return` 이 현대 `POST {데이터 호스트}/api/v1/car-service/terms/agreement`(form: `token=Bearer …`, `state`)로 자동 제출하는 화면을 돌려줘요. 동의하면 현대가 콘솔의 **데이터 API Redirect URL** = `/hd/agreed?userId&state`(실패 시 `errCode`)로 보내고, 서버는 `rec.agreed` 를 적고 `{return}#hd-agreed | #hd-agreeerr-코드` 로 돌려보내요. **Callback URL** = `/hd/revoked`(해지 · 철회 알림, 형식 미확인 · 받은 키만 로그, `userId` 가 맞으면 `rec.revoked`). state 는 `hdagree:<state>`(TTL 600).
   - KV 저장소: 푸시 구독은 `subs`, 블루링크 토큰은 `hd:<id>`, 로그인 state는 `hdstate:<state>`(TTL 600)에 저장해요. 블루링크 응답은 30분 캐시해요.
   - **매일 밤 수집(`hdDaily`, 2026-12-16):** 크론이 23:50~23:59(KST)에 `hd:` 키를 돌며 차마다 하루 한 번 odometer 를 받아 `rec.hist`(날짜→km, 최근 400일)에 보관해요. 오류면 23:59 까지 1분마다 다시, 다시 로그인 필요(`need-login`)면 그날은 멈춰요. `/hd/odometer` 는 보관함 전체를 돌려주고, 앱 `applyHdOdometers` 가 빈 날짜를 채워요(지난 날짜에 직접 넣은 값은 덮어쓰지 않음).
   - 현대 규격서 기준 누적 운행 거리 API 는 **기간 인자가 없고 지금 값(시동 끈 시점 기준)만** 줘요. 그래서 날짜별 기록은 연동한 날부터만 쌓여요.
@@ -163,7 +164,7 @@ chagyebu/
    - 사용자가 현대 디벨로퍼스에 가입했고 개발 프로젝트를 만들 예정이에요.
    - Redirect URL을 `서버주소/hd/callback`으로 등록해야 해요.
    - 앱의 'API 점검' 결과에 따라 `HD_PATHS`를 수정해요.
-   - `[5005]`가 나오면 '개인정보 제3자 제공 동의' 화면 연결을 구현해야 해요(규격 미확인).
+   - `[5005]`가 나오면 앱의 **정보 제공 동의하기** 로 동의해요(2026-12-16 구현, 실제 현대 서버 미확인).
    - dev 프로젝트에서 테스트 차량만 나오면 상용화(prd) 신청이 필요해요.
 3. 루트의 예전 사본 파일 정리 (Pages Source 확인 후)
 4. 차종 목록(`CAR_MODELS`) 확장: 사용자가 차종 이름을 알려 주면 추가해요.
