@@ -179,31 +179,68 @@ async function hdToken(env, fields) {
     body: new URLSearchParams(fields).toString(),
   });
   const t = await r.json().catch(() => ({}));
-  if (!r.ok || !t.access_token) throw new Error('token ' + r.status + ' ' + JSON.stringify(t).slice(0, 200));
+  if (!r.ok || !t.access_token) {
+    const e = new Error('token ' + r.status + ' ' + String(t.errCode || '') + ' ' + String(t.errMsg || t.error || '').slice(0, 120));
+    e.code = String(t.errCode || r.status); e.rejected = r.status >= 400 && r.status < 500; throw e;
+  }
   return t;
+}
+// 접근 토큰은 1시간, 갱신 토큰은 90일 유효해요(현대 규격서). 응답의 expires_in 이 더 길게 와도 1시간 안에서 미리 갱신해요.
+const HD_ACCESS_MAX = 3600;
+export const hdExpAt = (t) => Date.now() + (Math.min(Number(t.expires_in) || HD_ACCESS_MAX, HD_ACCESS_MAX) - 120) * 1000;
+const hdRefreshing = new WeakMap();
+// 같은 요청 안에서 여러 API 를 한꺼번에 불러도 갱신은 한 번만 해요
+async function hdRefresh(env, rec) {
+  if (!rec.refresh) throw new Error('need-login no-refresh');
+  if (hdRefreshing.has(rec)) return hdRefreshing.get(rec);
+  const job = (async () => {
+    try {
+      const t = await hdToken(env, { grant_type: 'refresh_token', refresh_token: rec.refresh, redirect_uri: rec.redirect || '' });
+      rec.access = t.access_token;
+      rec.exp = hdExpAt(t);
+      if (t.refresh_token) rec.refresh = t.refresh_token;
+      rec.tokAt = Date.now();
+      rec.dirty = true;
+      return rec.access;
+    } catch (e) {
+      // 현대가 갱신 토큰을 거절했을 때만 '다시 로그인'. 잠깐 오류면 다음에 다시 시도해요
+      if (e.rejected) { const x = new Error('need-login refresh ' + e.code); x.code = e.code; throw x; }
+      throw e;
+    } finally { hdRefreshing.delete(rec); }
+  })();
+  hdRefreshing.set(rec, job);
+  return job;
 }
 async function hdAccess(env, rec) {
   if (rec.access && rec.exp > Date.now() + 60000) return rec.access;
-  if (!rec.refresh) throw new Error('need-login');
-  const t = await hdToken(env, { grant_type: 'refresh_token', refresh_token: rec.refresh, redirect_uri: rec.redirect || '' });
-  rec.access = t.access_token;
-  rec.exp = Date.now() + (Number(t.expires_in) || 3600) * 1000;
-  if (t.refresh_token) rec.refresh = t.refresh_token;
-  rec.dirty = true;
-  return rec.access;
+  return hdRefresh(env, rec);
 }
 async function hdGet(env, rec, path) {
-  const token = await hdAccess(env, rec);
-  const r = await fetch(hdDataOrigin(env) + path, { headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' } });
-  const j = await r.json().catch(() => ({}));
-  if (r.status === 401 && !j.errCode) { rec.exp = 0; rec.dirty = true; throw new Error('need-login'); }
-  if (!r.ok || j.errCode) {
+  let token = await hdAccess(env, rec);
+  for (let tryNo = 0; ; tryNo++) {
+    const r = await fetch(hdDataOrigin(env) + path, { headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' } });
+    const j = await r.json().catch(() => ({}));
     const code = String(j.errCode || r.status);
-    if (code === '4011' || code === '4012') { rec.exp = 0; rec.dirty = true; throw new Error('need-login'); }
-    const e = new Error('api ' + code + ' ' + String(j.errMsg || '').slice(0, 120));
-    e.code = code; e.status = r.status; throw e;
+    const expired = (r.status === 401 && !j.errCode) || code === '4011';
+    if (expired && tryNo === 0) {
+      // 토큰이 생각보다 일찍 끝났어요: 갱신해서 한 번 더 (다른 호출이 이미 갱신했으면 그 토큰으로)
+      token = rec.access && rec.access !== token ? rec.access : await hdRefresh(env, rec);
+      continue;
+    }
+    if (expired || code === '4012') { rec.exp = 0; rec.dirty = true; throw new Error('need-login ' + code); }
+    if (!r.ok || j.errCode) {
+      const e = new Error('api ' + code + ' ' + String(j.errMsg || '').slice(0, 120));
+      e.code = code; e.status = r.status; throw e;
+    }
+    return j;
   }
-  return j;
+}
+// 저장할 때 다른 요청이 그사이 더 새 토큰을 써 뒀으면 그 토큰을 지켜요(옛 토큰으로 덮어쓰지 않기)
+export async function hdSave(env, key, rec) {
+  delete rec.dirty;
+  const cur = await env.SUBS.get(key, 'json').catch(() => null);
+  if (cur && (cur.tokAt || 0) > (rec.tokAt || 0)) { rec.access = cur.access; rec.refresh = cur.refresh; rec.exp = cur.exp; rec.tokAt = cur.tokAt; }
+  await env.SUBS.put(key, JSON.stringify(rec));
 }
 export function hdParseOdometers(j) {
   const rows = Array.isArray(j && j.odometers) ? j.odometers : [];
@@ -252,8 +289,7 @@ export async function hdDaily(env, date = new Date()) {
         // 다시 로그인이 필요하면 그날은 그만, 그 밖의 오류는 23:59 까지 1분마다 다시 시도
         rec.dailyErr = { day: now.day, code: e.code || String(e.message || e).slice(0, 40), stop: String(e.message || e).startsWith('need-login') };
       }
-      delete rec.dirty;
-      await env.SUBS.put(k.name, JSON.stringify(rec));
+      await hdSave(env, k.name, rec);
     }
     cursor = l.list_complete ? null : l.cursor;
   } while (cursor);
@@ -295,7 +331,7 @@ export async function hdHandle(req, env, pathname, json) {
     if (!q.get('code')) return back('denied');
     try {
       const t = await hdToken(env, { grant_type: 'authorization_code', code: q.get('code'), redirect_uri: redirectUri });
-      const rec = { access: t.access_token, refresh: t.refresh_token || null, exp: Date.now() + (Number(t.expires_in) || 3600) * 1000, redirect: redirectUri, linkedAt: new Date().toISOString() };
+      const rec = { access: t.access_token, refresh: t.refresh_token || null, exp: hdExpAt(t), tokAt: Date.now(), redirect: redirectUri, linkedAt: new Date().toISOString() };
       try {
         const cl = await hdGet(env, rec, hdPath(env, 'carlist'));
         rec.cars = (cl.cars || []).filter((c) => c && c.carId).map((c) => ({ carId: String(c.carId), name: c.carSellname || c.carName || '', nickname: c.carNickname || '', type: c.carType || '' }));
@@ -318,8 +354,8 @@ export async function hdHandle(req, env, pathname, json) {
     const rec = await env.SUBS.get(hdKey(id), 'json');
     if (!rec) return Response.redirect(ret + '#hd-error', 302);
     let access;
-    try { access = await hdAccess(env, rec); } catch { return Response.redirect(ret + '#hd-relogin', 302); }
-    if (rec.dirty) { delete rec.dirty; await env.SUBS.put(hdKey(id), JSON.stringify(rec)); }
+    try { access = await hdAccess(env, rec); } catch (e) { return Response.redirect(ret + (String(e.message || e).startsWith('need-login') ? '#hd-relogin' : '#hd-error'), 302); }
+    if (rec.dirty) await hdSave(env, hdKey(id), rec);
     const state = randomState();
     await env.SUBS.put('hdagree:' + state, JSON.stringify({ id, ret }), { expirationTtl: 600 });
     const at = (v) => String(v).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
@@ -373,7 +409,7 @@ export async function hdHandle(req, env, pathname, json) {
   let body; try { body = await req.json(); } catch { return json({ error: 'bad json' }, 400); }
   if (!validId(body.id)) return json({ error: 'bad id' }, 400);
   const rec = await env.SUBS.get(hdKey(body.id), 'json');
-  const persist = async () => { if (rec && rec.dirty) { delete rec.dirty; await env.SUBS.put(hdKey(body.id), JSON.stringify(rec)); } };
+  const persist = async () => { if (rec && rec.dirty) await hdSave(env, hdKey(body.id), rec); };
 
   if (pathname === '/hd/status') {
     if (!rec) return json({ connected: false, stage: env.HD_STAGE === 'prd' ? 'prd' : 'dev' });

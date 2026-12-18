@@ -125,8 +125,9 @@ chagyebu/
   - 경로 기본값은 `HD_PATHS_DEFAULT`에 있고, `HD_PATHS`(JSON)로 덮어쓸 수 있어요.
     - **확인된 경로:** `carlist`(`/api/v1/car/profile/carlist`), `odometer`(`/api/v1/car/status/{carId}/odometer` → `{odometers:[{date:'YYYYMMDD',value,unit}]}`, unit 0=ft 1=km 2=m 3=mi), `dte`
     - **추정 경로:** `contract`, 경고등 7종(`lowFuelLight`, `tirePressureLamp`, `lampWire`, `smartKeyBattery`, `washerFluid`, `breakOil`, `engineOil`), EV
-  - 오류 코드: 4011·4012는 다시 로그인, 5005는 제3자 제공 미동의, 5006은 권한 없음 등이에요. 한글 안내는 앱의 `HD_ERR`에 있어요.
+  - 오류 코드: 4011은 갱신 후 한 번 더(아래 로그인 유지), 4012(휴면)는 다시 로그인, 5005는 제3자 제공 미동의, 5006은 권한 없음 등이에요. 한글 안내는 앱의 `HD_ERR`에 있어요.
   - **제3자 제공 동의(2026-12-16):** `GET /hd/agree?id&return` 이 현대 `POST {데이터 호스트}/api/v1/car-service/terms/agreement`(form: `token=Bearer …`, `state`)로 자동 제출하는 화면을 돌려줘요. 동의하면 현대가 콘솔의 **데이터 API Redirect URL** = `/hd/agreed?userId&state`(실패 시 `errCode`)로 보내고, 서버는 `rec.agreed` 를 적고 `{return}#hd-agreed | #hd-agreeerr-코드` 로 돌려보내요. **Callback URL** = `/hd/revoked`(해지 · 철회 알림, 형식 미확인 · 받은 키만 로그, `userId` 가 맞으면 `rec.revoked`). state 는 `hdagree:<state>`(TTL 600).
+  - **로그인 유지(2026-12-18):** 현대 규격서 기준 접근 토큰 1시간 · 갱신 토큰 90일(갱신 응답엔 새 갱신 토큰 없음 → 그대로 씀). `expires_in` 이 7200 으로 와도 1시간 안에서 미리 갱신(`hdExpAt`). 데이터 API 가 4011(또는 errCode 없는 401)이면 **갱신해서 한 번 더** 부르고, 갱신 토큰을 현대가 거절(4xx)하거나 4012(휴면)일 때만 `need-login`. 5xx · 네트워크 오류는 일시 오류. 한 요청 안 동시 호출은 갱신 1번(`hdRefreshing`), 저장은 `hdSave`(KV 에 더 새 토큰 `tokAt` 이 있으면 덮어쓰지 않음). 예전엔 4011 을 받자마자 "다시 로그인" 으로 끝내서 앱을 다시 열 때마다 로그인이 풀렸어요.
   - KV 저장소: 푸시 구독은 `subs`, 블루링크 토큰은 `hd:<id>`, 로그인 state는 `hdstate:<state>`(TTL 600)에 저장해요. 블루링크 응답은 30분 캐시해요.
   - **매일 밤 수집(`hdDaily`, 2026-12-16):** 크론이 23:50~23:59(KST)에 `hd:` 키를 돌며 차마다 하루 한 번 odometer 를 받아 `rec.hist`(날짜→km, 최근 400일)에 보관해요. 오류면 23:59 까지 1분마다 다시, 다시 로그인 필요(`need-login`)면 그날은 멈춰요. `/hd/odometer` 는 보관함 전체를 돌려주고, 앱 `applyHdOdometers` 가 빈 날짜를 채워요(지난 날짜에 직접 넣은 값은 덮어쓰지 않음).
   - 현대 규격서 기준 누적 운행 거리 API 는 **기간 인자가 없고 지금 값(시동 끈 시점 기준)만** 줘요. 그래서 날짜별 기록은 연동한 날부터만 쌓여요.

@@ -134,3 +134,50 @@ console.log('hd tests passed');
   r=await worker.fetch(new Request(W+'/hd/revoked',{method:'POST',body:'garbage'}),env3); assert.equal(r.status,200);
   console.log('hd agree tests passed');
 }
+
+// ---- 로그인 유지: 접근 토큰 1시간 · 갱신 토큰 90일(현대 규격서). 앱을 다시 열 때 로그인이 풀리면 안 돼요 ----
+{
+  const { hdExpAt, hdSave } = await import('../push-server/worker.js');
+  const st={}; const env4={...env,SUBS:{get:async(k,t)=>st[k]?(t==='json'?JSON.parse(st[k]):st[k]):null,put:async(k,v)=>{st[k]=v},delete:async k=>{delete st[k]}}};
+  const D='https://dev.kr-ccapi.hyundai.com';
+  let live='', refreshN=0, refreshMode='ok';
+  globalThis.fetch=async(u,o={})=>{u=String(u);
+    if(u.endsWith('/oauth2/token')){const b=new URLSearchParams(o.body);assert.equal(b.get('grant_type'),'refresh_token');assert.equal(b.get('refresh_token'),'RT9');assert.equal(b.get('redirect_uri'),W+'/hd/callback');refreshN++;
+      await new Promise(r=>setTimeout(r,5));
+      if(refreshMode==='rejected')return new Response(JSON.stringify({errCode:'4010',errMsg:'invalid refresh'}),{status:400});
+      if(refreshMode==='down')return new Response('busy',{status:503});
+      live='NEW'+refreshN;return new Response(JSON.stringify({access_token:live,token_type:'Bearer',expires_in:7200}))}
+    const tok=(o.headers&&o.headers.Authorization||'').slice(7);
+    if(tok!==live)return new Response(JSON.stringify({errCode:'4011',errMsg:'Invalid Access Token'}),{status:401});
+    if(u.endsWith('/odometer'))return new Response(JSON.stringify({odometers:[{date:'20261216',value:69380,unit:1}]}));
+    if(u.endsWith('/dte'))return new Response(JSON.stringify({value:412,unit:1}));
+    return new Response(JSON.stringify({status:false}))};
+  const post4=(p,b)=>worker.fetch(new Request(W+p,{method:'POST',body:JSON.stringify(b)}),env4).then(r=>r.json().then(j=>({s:r.status,j})));
+  const put=(o)=>{st['hd:user44444444']=JSON.stringify({access:'OLD',refresh:'RT9',redirect:W+'/hd/callback',carId:'CAR9',cars:[{carId:'CAR9'}],...o})};
+  // A. 우리 기록으로는 아직 유효한데 현대가 4011(만료) → 갱신해서 그대로 성공(전에는 '다시 로그인')
+  put({exp:Date.now()+3000e3}); live='LIVE0';
+  let o=await post4('/hd/odometer',{id:'user44444444',force:true});
+  assert.equal(o.s,200,JSON.stringify(o.j)); assert.equal(o.j.odometers[0].km,69380); assert.equal(refreshN,1);
+  let rec=JSON.parse(st['hd:user44444444']); assert.equal(rec.access,'NEW1'); assert.equal(rec.refresh,'RT9','갱신 토큰은 그대로 유지');
+  assert(rec.exp<=Date.now()+3600e3,'expires_in 7200 이 와도 1시간 안에서 갱신');
+  // B. 만료된 채로 차량 상태(경고등 등 여러 API 동시) → 갱신은 한 번만
+  put({exp:0}); refreshN=0; live='x';
+  let v=await post4('/hd/vehicle',{id:'user44444444',force:true}); assert.equal(v.s,200,JSON.stringify(v.j)); assert.equal(refreshN,1,'동시 호출이어도 갱신 1번'); assert.equal(v.j.dte,412);
+  // C. 현대 서버가 잠깐 안 될 때(5xx) → 다시 로그인 아님, 갱신 토큰도 그대로
+  put({exp:0}); refreshMode='down';
+  o=await post4('/hd/odometer',{id:'user44444444',force:true}); assert.equal(o.s,502); assert.notEqual(o.j.error,'need-login');
+  rec=JSON.parse(st['hd:user44444444']); assert.equal(rec.refresh,'RT9');
+  // D. 갱신 토큰을 현대가 거절(90일 지남 등) → 그때만 다시 로그인
+  refreshMode='rejected';
+  o=await post4('/hd/odometer',{id:'user44444444',force:true}); assert.equal(o.s,401); assert.equal(o.j.error,'need-login');
+  // E. 휴면 계정(4012)은 다시 로그인
+  refreshMode='ok'; put({exp:Date.now()+3000e3,access:'L5'}); live='L5';
+  globalThis.fetch=(f=>async(u,o)=>String(u).endsWith('/odometer')?new Response(JSON.stringify({errCode:'4012'}),{status:401}):f(u,o))(globalThis.fetch);
+  o=await post4('/hd/odometer',{id:'user44444444',force:true}); assert.equal(o.j.error,'need-login');
+  // F. 다른 요청이 더 새 토큰을 써 뒀으면 옛 토큰으로 덮어쓰지 않아요
+  st['hd:user55555555']=JSON.stringify({access:'NEWER',refresh:'RT9',exp:9e15,tokAt:2000});
+  await hdSave(env4,'hd:user55555555',{access:'OLDER',refresh:'RT9',exp:1,tokAt:1000,cache:{at:1,rows:[]}});
+  rec=JSON.parse(st['hd:user55555555']); assert.equal(rec.access,'NEWER'); assert(rec.cache,'다른 값은 저장');
+  assert(hdExpAt({expires_in:600})<=Date.now()+600e3);
+  console.log('hd keep-login tests passed');
+}
